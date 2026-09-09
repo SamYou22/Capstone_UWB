@@ -1,0 +1,301 @@
+#include <SPI.h>
+#include <WiFi.h>
+#include <WiFiClient.h>
+
+#include "tag.h"
+
+
+// ─── System Configuration ─────────────────────────────────────────────────────
+#define NUM_ANCHORS     3
+#define TAG_ID          10
+#define FIRST_ANCHOR_ID 1
+
+const uint8_t anchorChipSelectPins[NUM_ANCHORS] = {
+    4,   // Anchor 1 CS
+    5,   // Anchor 2 CS
+    15   // Anchor 3 CS
+};
+
+const uint8_t anchorResetPins[NUM_ANCHORS] = {
+    27,  // Anchor 1 RST
+    26,  // Anchor 2 RST
+    25   // Anchor 3 RST
+};
+
+// ─── Anchor State ─────────────────────────────────────────────────────────────
+AnchorData anchors[NUM_ANCHORS];
+static int current_anchor_index = 0;
+static int curr_stage           = 0;
+static int rx_status            = 0;
+
+// ─── Anchor Management ────────────────────────────────────────────────────────
+
+void initializeAnchors()
+{
+    for (int i = 0; i < NUM_ANCHORS; i++)
+    {
+        anchors[i].anchor_id = FIRST_ANCHOR_ID + i;
+        anchors[i].cs        = anchorChipSelectPins[i];
+        anchors[i].reset_pin = anchorResetPins[i];
+
+        pinMode(anchors[i].cs, OUTPUT);
+        digitalWrite(anchors[i].cs, HIGH);  // keep all devices deselected until chosen
+    }
+}
+
+AnchorData *getCurrentAnchor()   { return &anchors[current_anchor_index]; }
+int         getCurrentAnchorId() { return anchors[current_anchor_index].anchor_id; }
+
+void selectAnchorDevice(int index)
+{
+    if (index < 0 || index >= NUM_ANCHORS) return;
+
+    for (int i = 0; i < NUM_ANCHORS; i++)
+    {
+        pinMode(anchors[i].cs, OUTPUT);
+        digitalWrite(anchors[i].cs, HIGH);
+    }
+
+    DWM3000.chipSelectPin = anchors[index].cs;
+    DWM3000.resetPin = anchors[index].reset_pin;
+    digitalWrite(DWM3000.chipSelectPin, HIGH);
+}
+
+void switchToNextAnchor()
+{
+    current_anchor_index = (current_anchor_index + 1) % NUM_ANCHORS;
+}
+
+bool allAnchorsHaveValidData()
+{
+    for (int i = 0; i < NUM_ANCHORS; i++)
+        if (anchors[i].filtered_distance <= 0) return false;
+    return true;
+}
+
+
+// ─── Debug / Print Helpers ────────────────────────────────────────────────────
+
+void printAllDistances()
+{
+    Serial.print("Distances - ");
+    for (int i = 0; i < NUM_ANCHORS; i++)
+    {
+        Serial.print("A");
+        Serial.print(anchors[i].anchor_id);
+        Serial.print(": ");
+        if (anchors[i].filtered_distance > 0)
+        {
+            DWM3000.printDouble(anchors[i].filtered_distance, 100, false);
+            Serial.print(" cm");
+        }
+        else
+        {
+            Serial.print("INVALID");
+        }
+        if (i < NUM_ANCHORS - 1) Serial.print(" | ");
+    }
+    Serial.println();
+}
+
+// ─── Arduino Entry Points ─────────────────────────────────────────────────────
+
+void setup()
+{
+    Serial.begin(115200);
+    initializeAnchors();
+
+    SPI.begin();
+    DWM3000.begin(anchors[0].cs, anchors[0].reset_pin);
+
+    Serial.print("Initialized ");
+    Serial.print(NUM_ANCHORS);
+    Serial.println(" anchors:");
+
+    for (int i = 0; i < NUM_ANCHORS; i++)
+    {
+        Serial.print("  Anchor "); Serial.print(i);
+        Serial.print(" - ID: ");   Serial.println(anchors[i].anchor_id);
+
+        selectAnchorDevice(i);
+        DWM3000.begin(anchors[i].cs, anchors[i].reset_pin);
+        DWM3000.hardReset();
+        delay(200);
+
+        while (!DWM3000.checkSPI())
+        {
+            Serial.printf("[ERROR] Anchor %d (ID %d): Could not establish SPI connection to DWM3000. Retrying in 1s...\n", i, anchors[i].anchor_id);
+            delay(1000);
+        }
+
+        DWM3000.init();
+
+        while (!DWM3000.checkForIDLE())
+        {
+            Serial.printf("[ERROR] Anchor %d (ID %d): IDLE1 failed.\n", i, anchors[i].anchor_id);
+            delay(1000);
+        }
+
+        DWM3000.softReset();
+        delay(200);
+
+        if (!DWM3000.checkForIDLE())
+        {
+            Serial.printf("[ERROR] Anchor %d (ID %d): IDLE2 failed.\n", i, anchors[i].anchor_id);
+            while (1);
+        }
+        DWM3000.setupGPIO();
+        DWM3000.setTXAntennaDelay(16350);
+        DWM3000.setDestinationID(TAG_ID);
+        Serial.print("Antenna delay set to: ");
+        Serial.println(DWM3000.getTXAntennaDelay());
+        DWM3000.configureAsTX();
+        DWM3000.clearSystemStatus();
+    }
+
+
+}
+
+void loop()
+{
+    AnchorData *currentAnchor   = getCurrentAnchor();
+    int         currentAnchorId = getCurrentAnchorId();
+
+    switch (curr_stage)
+    {
+    // ── Stage 0: Start ranging with current anchor ────────────────────────────
+    case 0:
+        currentAnchor->t_roundA = 0;
+        currentAnchor->t_replyA = 0;
+
+        selectAnchorDevice(current_anchor_index);
+
+        
+        if (!DWM3000.checkSPI())
+        {
+            Serial.println("[ERROR] Could not establish SPI Connection to DWM3000!");
+            while (1);
+        }
+        DWM3000.clearSystemStatus();
+        DWM3000.setSenderID(currentAnchorId);
+        DWM3000.setDestinationID(TAG_ID);
+        DWM3000.ds_sendFrame(1);                        // Send Poll (Stage 1)
+        currentAnchor->tx = DWM3000.readTXTimestamp();  // Save T1
+        curr_stage = 1;
+        break;
+
+    // ── Stage 1: Await first response ────────────────────────────────────────
+    case 1:
+        if (rx_status = DWM3000.receivedFrameSucc())
+        {
+            DWM3000.clearSystemStatus();
+            
+            if (rx_status == 1)
+            
+                if (DWM3000.getDestinationID() == currentAnchorId){
+                {
+                    if (DWM3000.ds_isErrorFrame())
+                    {
+                        Serial.print("[WARNING] Error frame from Anchor ");
+                        Serial.print(currentAnchorId);
+                        Serial.print("! Signal strength: ");
+                        Serial.print(DWM3000.getSignalStrength());
+                        Serial.println(" dBm");
+                        curr_stage = 0;
+                    }
+                    else if (DWM3000.ds_getStage() != 2)
+                    {
+                        Serial.print("[WARNING] Unexpected stage from Anchor ");
+                        Serial.print(currentAnchorId);
+                        Serial.print(": ");
+                        Serial.println(DWM3000.ds_getStage());
+                        DWM3000.ds_sendErrorFrame();
+                        curr_stage = 0;
+                    }
+                    else
+                    {
+                        curr_stage = 2;
+                    }
+                }
+            }
+            else
+            {
+                Serial.print("[ERROR] Receiver Error from Anchor ");
+                Serial.println(currentAnchorId);
+                DWM3000.clearSystemStatus();
+            }
+            
+        }
+        break;
+
+    // ── Stage 2: Send Final frame ─────────────────────────────────────────────
+    case 2:
+        currentAnchor->rx = DWM3000.readRXTimestamp();          // T4: Response arrived
+        DWM3000.ds_sendFrame(3);                                 // Send Final (Stage 3)
+        currentAnchor->t_roundA = currentAnchor->rx - currentAnchor->tx;   // T4 - T1
+        currentAnchor->tx = DWM3000.readTXTimestamp();           // T5: Final sent
+        currentAnchor->t_replyA = currentAnchor->tx - currentAnchor->rx;   // T5 - T4
+        curr_stage = 3;
+        break;
+
+    // ── Stage 3: Await Report ─────────────────────────────────────────────────
+    case 3:
+        if (rx_status = DWM3000.receivedFrameSucc())
+        {
+            DWM3000.clearSystemStatus();
+            if (rx_status == 1)
+            {
+                if(DWM3000.getDestinationID() == currentAnchorId){
+
+                    if (DWM3000.ds_isErrorFrame())
+                    {
+                        Serial.print("[WARNING] Error frame from Anchor ");
+                        Serial.println(currentAnchorId);
+                        curr_stage = 0;
+                    }
+                    else
+                    {
+                        currentAnchor->clock_offset = DWM3000.getRawClockOffset();
+                        curr_stage = 4;
+                    }
+                }
+            }
+            else
+            {
+                Serial.print("[ERROR] Receiver Error from Anchor ");
+                Serial.println(currentAnchorId);
+                DWM3000.clearSystemStatus();
+            }
+        }
+        break;
+
+    // ── Stage 4: Calculate distance ───────────────────────────────────────────
+    case 4:
+    {
+        int ranging_time = DWM3000.ds_processRTInfo(
+            currentAnchor->t_roundA,
+            currentAnchor->t_replyA,
+            DWM3000.read(0x12, 0x04),   // t_roundB from Report packet bytes 4-7
+            DWM3000.read(0x12, 0x08),   // t_replyB from Report packet bytes 8-11
+            currentAnchor->clock_offset);
+
+        currentAnchor->distance          = DWM3000.convertToCM(ranging_time);
+        currentAnchor->signal_strength   = DWM3000.getSignalStrength();
+        currentAnchor->fp_signal_strength= DWM3000.getFirstPathSignalStrength();
+        updateFilteredDistance(*currentAnchor);
+
+        printAllDistances();
+
+        switchToNextAnchor();
+        curr_stage = 0;
+        break;
+    }
+
+    default:
+        Serial.print("Entered unexpected stage (");
+        Serial.print(curr_stage);
+        Serial.println("). Reverting to stage 0.");
+        curr_stage = 0;
+        break;
+    }
+}
