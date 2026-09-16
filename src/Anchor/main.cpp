@@ -125,8 +125,7 @@ void loop()
       }
       else
       {
-        Serial.printf("[RX] Poll receive failed: status=%d, SYS_STATUS=0x%08lX; destination/stage unavailable\n",
-                      rx_status, (unsigned long)DWM3000.read(0x00, 0x44));
+        Serial.printf("[RX] Poll receive failed: status=%d; destination/stage unavailable\n", rx_status);
         Serial.println("[ERROR] Receiver Error occurred!");
         DWM3000.clearSystemStatus();
         DWM3000.standardRX();
@@ -178,8 +177,7 @@ void loop()
       }
       else
       {
-        Serial.printf("[RX] Final receive failed: status=%d, SYS_STATUS=0x%08lX; sender/destination/stage unavailable\n",
-                      rx_status, (unsigned long)DWM3000.read(0x00, 0x44));
+        Serial.printf("[RX] Final receive failed: status=%d; sender/destination/stage unavailable\n", rx_status);
         Serial.println("[ERROR] Receiver Error occurred!");
         DWM3000.clearSystemStatus();
         DWM3000.standardRX();
