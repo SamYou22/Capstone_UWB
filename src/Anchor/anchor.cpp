@@ -243,8 +243,8 @@ void DWM3000Class::ds_sendFrame(int stage)
 void DWM3000Class::ds_sendRTInfo(int t_roundB, int t_replyB)
 {
     setMode(1);
-    write(0x14, 0x01, destination & 0xFF);
-    write(0x14, 0x02, sender      & 0xFF);
+    write(0x14, 0x01, sender      & 0xFF);
+    write(0x14, 0x02, destination & 0xFF);
     write(0x14, 0x03, 4);
     write(0x14, 0x04, t_roundB);
     write(0x14, 0x08, t_replyB);
@@ -509,7 +509,7 @@ void DWM3000Class::hardReset()
     pinMode(RST_PIN, INPUT);
 }
 
-void DWM3000Class::clearSystemStatus() { write(GEN_CFG_AES_LOW_REG, 0x44, 0x3F7FFFFF); }
+void DWM3000Class::clearSystemStatus() { write(GEN_CFG_AES_LOW_REG, 0x44, 0xFFFFFFFF); }
 
 // ── Hardware Status ───────────────────────────────────────────────────────────
 

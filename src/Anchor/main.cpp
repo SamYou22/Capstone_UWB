@@ -3,8 +3,9 @@
 
 #include "anchor.h"
 static int curr_stage = 0;
-#define ANCHOR_ID 10
-#define RESPONSE_TIMEOUT_MS 20 // Maximum time to wait for a response
+#define ANCHOR_ID 1
+#define TAG_ID 10
+#define RESPONSE_TIMEOUT_MS 500 // Maximum time to wait for the tag's final frame
 unsigned long last_ranging_time = 0;
 #define MAX_RETRIES 3
 int retry_count = 0;
@@ -71,7 +72,8 @@ void setup()
 
 void loop()
 {
-  if (DWM3000.receivedFrameSucc() == 1 && DWM3000.ds_getStage() == 1 && DWM3000.getDestinationID() == ANCHOR_ID)
+  if (DWM3000.receivedFrameSucc() == 1 && DWM3000.ds_getStage() == 1 &&
+    DWM3000.getDestinationID() == ANCHOR_ID)
   {
     // Reset session if new ranging request arrives
     if (curr_stage != 0)
@@ -87,7 +89,6 @@ void loop()
   case 0: // Await ranging
     t_roundB = 0;
     t_replyB = 0;
-
     if (rx_status = DWM3000.receivedFrameSucc())  // Check Poll Received
     {
       DWM3000.clearSystemStatus();
@@ -125,16 +126,16 @@ void loop()
       }
       else
       {
-        Serial.printf("[RX] Poll receive failed: status=%d; destination/stage unavailable\n", rx_status);
         Serial.println("[ERROR] Receiver Error occurred!");
         DWM3000.clearSystemStatus();
         DWM3000.standardRX();
       }
+
     }
     break;
 
   case 1: // Ranging received. Sending response
-    DWM3000.setDestinationID(DWM3000.getSenderID());
+    DWM3000.setDestinationID(TAG_ID);
     Serial.print("[INFO] Responding to tag chip ID: ");
     Serial.println(DWM3000.getSenderID());
     DWM3000.ds_sendFrame(2);  // Sends "Response" (Stage 2)
@@ -200,6 +201,7 @@ void loop()
   case 3: // Second response received. Sending information frame
     rx = DWM3000.readRXTimestamp(); // Reads T6 (Time Final Arrived)
     t_roundB = rx - tx; // Calculate Anchor's Round Trip: (Time Final Arrived - Time Response Sent)
+    Serial.printf("[TX] Report sent to tag %d\n", TAG_ID);
     DWM3000.ds_sendRTInfo(t_roundB, t_replyB);  // Sends DATA packet containing these two integers
 
     curr_stage = 0; // Reset for next ranging

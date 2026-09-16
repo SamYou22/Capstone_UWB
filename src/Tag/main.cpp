@@ -1,25 +1,19 @@
 #include <SPI.h>
-#include <WiFi.h>
-#include <WiFiClient.h>
 
 #include "tag.h"
 
 
 // ─── System Configuration ─────────────────────────────────────────────────────
-#define NUM_ANCHORS     3
+#define NUM_ANCHORS     1
 #define TAG_ID          10
 #define FIRST_ANCHOR_ID 1
 
 const uint8_t anchorChipSelectPins[NUM_ANCHORS] = {
-    4,   // Anchor 1 CS
-    5,   // Anchor 2 CS
-    15   // Anchor 3 CS
+    4    // Single anchor CS
 };
 
 const uint8_t anchorResetPins[NUM_ANCHORS] = {
-    27,  // Anchor 1 RST
-    26,  // Anchor 2 RST
-    25   // Anchor 3 RST
+    27   // Single anchor RST
 };
 
 // ─── Anchor State ─────────────────────────────────────────────────────────────
@@ -27,6 +21,22 @@ AnchorData anchors[NUM_ANCHORS];
 static int current_anchor_index = 0;
 static int curr_stage           = 0;
 static int rx_status            = 0;
+static unsigned long stage_started_at = 0;
+static int retry_count          = 0;
+
+constexpr unsigned long RESPONSE_TIMEOUT_MS = 100;
+constexpr int MAX_RETRIES = 3;
+constexpr unsigned long RETRY_DELAY_MS = 250;
+
+void recoverRangingRadio()
+{
+    DWM3000.softReset();
+    delay(100);
+    DWM3000.clearSystemStatus();
+    DWM3000.configureAsTX();
+    DWM3000.standardRX();
+    delay(RETRY_DELAY_MS);
+}
 
 // ─── Anchor Management ────────────────────────────────────────────────────────
 
@@ -102,58 +112,55 @@ void printAllDistances()
 
 void setup()
 {
+    delay(2000);
     Serial.begin(115200);
     initializeAnchors();
 
-    SPI.begin();
+    selectAnchorDevice(0);
     DWM3000.begin(anchors[0].cs, anchors[0].reset_pin);
 
     Serial.print("Initialized ");
     Serial.print(NUM_ANCHORS);
     Serial.println(" anchors:");
+    Serial.print("  Anchor 0 - ID: ");
+    Serial.println(anchors[0].anchor_id);
 
-    for (int i = 0; i < NUM_ANCHORS; i++)
+    DWM3000.hardReset();
+    delay(200);
+
+    if (!DWM3000.checkSPI())
     {
-        Serial.print("  Anchor "); Serial.print(i);
-        Serial.print(" - ID: ");   Serial.println(anchors[i].anchor_id);
-
-        selectAnchorDevice(i);
-        DWM3000.begin(anchors[i].cs, anchors[i].reset_pin);
-        DWM3000.hardReset();
-        delay(200);
-
-        while (!DWM3000.checkSPI())
-        {
-            Serial.printf("[ERROR] Anchor %d (ID %d): Could not establish SPI connection to DWM3000. Retrying in 1s...\n", i, anchors[i].anchor_id);
-            delay(1000);
-        }
-
-        DWM3000.init();
-
-        while (!DWM3000.checkForIDLE())
-        {
-            Serial.printf("[ERROR] Anchor %d (ID %d): IDLE1 failed.\n", i, anchors[i].anchor_id);
-            delay(1000);
-        }
-
-        DWM3000.softReset();
-        delay(200);
-
-        if (!DWM3000.checkForIDLE())
-        {
-            Serial.printf("[ERROR] Anchor %d (ID %d): IDLE2 failed.\n", i, anchors[i].anchor_id);
-            while (1);
-        }
-        DWM3000.setupGPIO();
-        DWM3000.setTXAntennaDelay(16350);
-        DWM3000.setDestinationID(TAG_ID);
-        Serial.print("Antenna delay set to: ");
-        Serial.println(DWM3000.getTXAntennaDelay());
-        DWM3000.configureAsTX();
-        DWM3000.clearSystemStatus();
+        Serial.println("[ERROR] Could not establish SPI Connection to DWM3000!");
+        while (1);
     }
 
+    while (!DWM3000.checkForIDLE())
+    {
+        Serial.println("[ERROR] IDLE1 FAILED");
+        delay(1000);
+    }
 
+    DWM3000.softReset();
+    delay(200);
+
+    if (!DWM3000.checkForIDLE())
+    {
+        Serial.println("[ERROR] IDLE2 FAILED");
+        while (1);
+    }
+
+    DWM3000.init();
+    DWM3000.setupGPIO();
+    DWM3000.setTXAntennaDelay(16350);
+    DWM3000.setSenderID(TAG_ID);
+
+    Serial.println("> TAG - Single Anchor Ranging System <");
+    Serial.print("Antenna delay set to: ");
+    Serial.println(DWM3000.getTXAntennaDelay());
+    Serial.println("[INFO] Setup finished.");
+
+    DWM3000.configureAsTX();
+    DWM3000.clearSystemStatus();
 }
 
 void loop()
@@ -177,10 +184,12 @@ void loop()
             while (1);
         }
         DWM3000.clearSystemStatus();
-        DWM3000.setSenderID(currentAnchorId);
-        DWM3000.setDestinationID(TAG_ID);
+        DWM3000.setSenderID(TAG_ID);
+        DWM3000.setDestinationID(currentAnchorId);
         DWM3000.ds_sendFrame(1);                        // Send Poll (Stage 1)
         currentAnchor->tx = DWM3000.readTXTimestamp();  // Save T1
+        stage_started_at = millis();
+        Serial.printf("[TX] Poll sent to Anchor %d\n", currentAnchorId);
         curr_stage = 1;
         break;
 
@@ -189,33 +198,33 @@ void loop()
         if (rx_status = DWM3000.receivedFrameSucc())
         {
             DWM3000.clearSystemStatus();
-            
-            if (rx_status == 1)
-            
-                if (DWM3000.getDestinationID() == currentAnchorId){
+
+            if (rx_status == 1 && DWM3000.getDestinationID() == TAG_ID)
+            {
+                if (DWM3000.ds_isErrorFrame())
                 {
-                    if (DWM3000.ds_isErrorFrame())
-                    {
-                        Serial.print("[WARNING] Error frame from Anchor ");
-                        Serial.print(currentAnchorId);
-                        Serial.print("! Signal strength: ");
-                        Serial.print(DWM3000.getSignalStrength());
-                        Serial.println(" dBm");
-                        curr_stage = 0;
-                    }
-                    else if (DWM3000.ds_getStage() != 2)
-                    {
-                        Serial.print("[WARNING] Unexpected stage from Anchor ");
-                        Serial.print(currentAnchorId);
-                        Serial.print(": ");
-                        Serial.println(DWM3000.ds_getStage());
-                        DWM3000.ds_sendErrorFrame();
-                        curr_stage = 0;
-                    }
-                    else
-                    {
-                        curr_stage = 2;
-                    }
+                    Serial.print("[WARNING] Error frame from Anchor ");
+                    Serial.print(currentAnchorId);
+                    Serial.print("! Signal strength: ");
+                    Serial.print(DWM3000.getSignalStrength());
+                    Serial.println(" dBm");
+                    curr_stage = 0;
+                }
+                else if (DWM3000.ds_getStage() != 2)
+                {
+                    Serial.print("[WARNING] Unexpected stage from Anchor ");
+                    Serial.print(currentAnchorId);
+                    Serial.print(": ");
+                    Serial.println(DWM3000.ds_getStage());
+                    DWM3000.ds_sendErrorFrame();
+                    curr_stage = 0;
+                }
+                else
+                {
+                    retry_count = 0;
+                    stage_started_at = millis();
+                    Serial.printf("[RX] Response from Anchor %d\n", currentAnchorId);
+                    curr_stage = 2;
                 }
             }
             else
@@ -226,6 +235,17 @@ void loop()
             }
             
         }
+        else if (millis() - stage_started_at > RESPONSE_TIMEOUT_MS)
+        {
+            Serial.printf("[WARNING] Timeout waiting for response from Anchor %d\n", currentAnchorId);
+            curr_stage = 0;
+            if (++retry_count > MAX_RETRIES)
+            {
+                Serial.println("[ERROR] Too many retries, recovering radio");
+                retry_count = 0;
+            }
+            recoverRangingRadio();
+        }
         break;
 
     // ── Stage 2: Send Final frame ─────────────────────────────────────────────
@@ -235,6 +255,8 @@ void loop()
         currentAnchor->t_roundA = currentAnchor->rx - currentAnchor->tx;   // T4 - T1
         currentAnchor->tx = DWM3000.readTXTimestamp();           // T5: Final sent
         currentAnchor->t_replyA = currentAnchor->tx - currentAnchor->rx;   // T5 - T4
+        stage_started_at = millis();
+        Serial.printf("[TX] Final sent to Anchor %d\n", currentAnchorId);
         curr_stage = 3;
         break;
 
@@ -245,7 +267,7 @@ void loop()
             DWM3000.clearSystemStatus();
             if (rx_status == 1)
             {
-                if(DWM3000.getDestinationID() == currentAnchorId){
+                if(DWM3000.getDestinationID() == TAG_ID){
 
                     if (DWM3000.ds_isErrorFrame())
                     {
@@ -256,6 +278,8 @@ void loop()
                     else
                     {
                         currentAnchor->clock_offset = DWM3000.getRawClockOffset();
+                        retry_count = 0;
+                        Serial.printf("[RX] Report from Anchor %d\n", currentAnchorId);
                         curr_stage = 4;
                     }
                 }
@@ -266,6 +290,17 @@ void loop()
                 Serial.println(currentAnchorId);
                 DWM3000.clearSystemStatus();
             }
+        }
+        else if (millis() - stage_started_at > RESPONSE_TIMEOUT_MS)
+        {
+            Serial.printf("[WARNING] Timeout waiting for report from Anchor %d\n", currentAnchorId);
+            curr_stage = 0;
+            if (++retry_count > MAX_RETRIES)
+            {
+                Serial.println("[ERROR] Too many retries, recovering radio");
+                retry_count = 0;
+            }
+            recoverRangingRadio();
         }
         break;
 

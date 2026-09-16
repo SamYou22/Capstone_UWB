@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 // ─── Ranging Configuration ────────────────────────────────────────────────────
-#define RESPONSE_TIMEOUT_MS  20
+#define RESPONSE_TIMEOUT_MS  500
 #define MAX_RETRIES          3
 
 // ─── UWB Constants ───────────────────────────────────────────────────────────

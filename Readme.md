@@ -120,6 +120,30 @@ python floor_view.py
 3. The tag will automatically begin ranging with anchors
 4. Position data appears in real-time on your Python visualization
 
+### Single Tag / Single Anchor SPI Test
+
+The current firmware is configured for an isolated one-to-one test:
+
+- Flash the `anchor` environment to one ESP32 with one DWM3000.
+- Flash the `tag` environment to a second ESP32 with one DWM3000.
+- Connect each DWM3000 using CS GPIO4 and RST GPIO27.
+- The anchor uses ID `1` and the tag uses ID `10`.
+- Open both serial monitors at `115200` baud. The anchor should report a received
+    tag packet, and the tag should print one distance beginning with `A1:`.
+
+Build or upload the environments with PlatformIO:
+
+```bash
+pio run -e anchor
+pio run -e tag
+pio run -e anchor -t upload
+pio run -e tag -t upload
+```
+
+This test removes the tag's second and third chip-select/reset devices from the
+SPI bus, making it possible to distinguish a single DWM3000 wiring problem from
+multi-device SPI selection problems.
+
 ## 📊 Data Format
 
 The system transmits position data via JSON over Wi-Fi:
