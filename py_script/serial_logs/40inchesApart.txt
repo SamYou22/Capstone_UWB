@@ -1,0 +1,4485 @@
+[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�[RX] Respo�ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+[INFO] SPI ready
+Initialized 1 anchors:
+  Anchor 0 - ID: 1
+[INFO] PLL is now locked.
+[INFO] PGF calibration complete.
+[INFO] Initialization finished.
+
+> TAG - Single Anchor Ranging System <
+Antenna delay set to: 16350
+[INFO] Setup finished.
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: INVALID
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 21.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 22.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 22.90 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.45 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.82 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.82 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.82 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 23.92 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 24.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 24.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.70 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 25.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.79 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.73 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.73 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.73 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.73 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.73 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.92 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.92 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.78 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.78 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.78 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 26.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.33 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.33 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 27.33 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.38 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.38 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.17 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.17 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.75 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.94 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.94 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.94 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.45 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.45 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.88 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.88 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.88 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.88 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.33 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 53.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 56.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 56.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 56.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 57.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 54.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 52.73 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 52.27 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 52.27 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.41 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.41 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 55.41 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 52.27 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.82 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.82 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.65 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.65 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.65 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.63 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.60 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.60 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.63 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.63 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.96 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.96 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.96 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.33 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.33 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.97 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.97 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.18 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.49 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.90 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.90 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.90 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.90 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 28.90 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.26 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.38 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.3 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.22 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.31 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.15 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.15 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.15 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.15 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.15 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.15 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.93 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.47 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.47 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.21 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.21 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.21 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.21 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.92 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.92 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 29.92 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.10 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.10 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 30.84 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 32.60 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.5 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.5 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.23 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.91 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.91 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.91 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.19 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.62 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.62 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.62 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.76 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.96 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.96 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.96 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.17 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.50 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.50 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.50 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.5 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.5 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.5 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.50 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.64 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.16 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 56.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 56.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 56.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.63 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.63 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 66.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 66.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 65.57 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.63 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.69 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.35 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 64.37 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 64.37 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 64.37 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 64.37 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.32 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.32 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.32 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.32 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 61.32 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.61 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.8 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.8 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 63.8 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 62.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 59.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 59.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 59.29 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 50.98 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 44.97 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 51.7 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.51 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.59 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.46 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.46 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.46 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.46 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.46 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.46 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.25 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.34 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.49 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.49 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.49 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.49 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.49 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.2 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.2 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 41.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 39.89 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.31 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.31 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.20 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.74 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.11 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.55 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 35.83 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.42 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.42 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.45 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.42 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.42 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.45 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.39 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.41 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.41 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.54 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.80 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 42.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.17 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.17 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.17 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.77 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.95 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.68 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.94 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.94 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.94 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.24 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.1 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 36.66 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.12 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.40 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.86 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 37.58 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 40.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 43.13 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 46.36 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.78 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.78 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 49.78 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 48.48 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 45.53 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 38.32 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 34.72 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 31.67 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1
+Distances - A1: 33.6 in
+[TX] Poll sent to Anchor 1
+[RX] Response from Anchor 1
+[TX] Final sent to Anchor 1
+[RX] Report from Anchor 1

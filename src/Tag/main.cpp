@@ -96,8 +96,8 @@ void printAllDistances()
         Serial.print(": ");
         if (anchors[i].filtered_distance > 0)
         {
-            DWM3000.printDouble(anchors[i].filtered_distance, 100, false);
-            Serial.print(" cm");
+            DWM3000.printDouble(anchors[i].filtered_distance*0.39370079, 100, false);
+            Serial.print(" in");
         }
         else
         {
