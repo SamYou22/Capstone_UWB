@@ -23,18 +23,67 @@ static int curr_stage           = 0;
 static int rx_status            = 0;
 static unsigned long stage_started_at = 0;
 static int retry_count          = 0;
+static int consecutiveFailures  = 0;
 
 constexpr unsigned long RESPONSE_TIMEOUT_MS = 100;
 constexpr int MAX_RETRIES = 3;
 constexpr unsigned long RETRY_DELAY_MS = 250;
+constexpr int FULL_RESTART_FAILURES = 5;
 
 void recoverRangingRadio()
 {
+    consecutiveFailures++;
+
+    Serial.printf("[RECOVERY] Radio recovery attempt %d/%d\n",
+                  consecutiveFailures, FULL_RESTART_FAILURES);
+
+    if (consecutiveFailures >= FULL_RESTART_FAILURES)
+    {
+        Serial.println("[RECOVERY] Repeated failures detected; restarting ESP32");
+        Serial.flush();
+        ESP.restart();
+    }
+
+    DWM3000.hardReset();
+    delay(300);
+
+    if (!DWM3000.checkSPI())
+    {
+        Serial.println("[RECOVERY] DWM3000 SPI check failed; deferring to next recovery");
+        curr_stage = 0;
+        return;
+    }
+
     DWM3000.softReset();
-    delay(100);
+    delay(200);
+
+    bool idle = false;
+    for (int i = 0; i < 20; i++)
+    {
+        if (DWM3000.checkForIDLE())
+        {
+            idle = true;
+            break;
+        }
+        delay(50);
+    }
+
+    if (!idle)
+    {
+        Serial.println("[RECOVERY] DWM3000 did not return to IDLE; deferring to next recovery");
+        curr_stage = 0;
+        return;
+    }
+
     DWM3000.clearSystemStatus();
+    DWM3000.setupGPIO();
+    DWM3000.setTXAntennaDelay(16350);
+    DWM3000.setSenderID(TAG_ID);
     DWM3000.configureAsTX();
+    DWM3000.clearSystemStatus();
     DWM3000.standardRX();
+    curr_stage = 0;
+    retry_count = 0;
     delay(RETRY_DELAY_MS);
 }
 
@@ -112,7 +161,6 @@ void printAllDistances()
 
 void setup()
 {
-    delay(2000);
     Serial.begin(115200);
     initializeAnchors();
 
@@ -186,7 +234,14 @@ void loop()
         DWM3000.clearSystemStatus();
         DWM3000.setSenderID(TAG_ID);
         DWM3000.setDestinationID(currentAnchorId);
-        DWM3000.ds_sendFrame(1);                        // Send Poll (Stage 1)
+        if (!DWM3000.ds_sendFrame(1))                        // Send Poll (Stage 1)
+        {
+            Serial.printf("[ERROR] Could not transmit Poll to Anchor %d; resetting session\n", currentAnchorId);
+            retry_count++;
+            curr_stage = 0;
+            recoverRangingRadio();
+            break;
+        }
         currentAnchor->tx = DWM3000.readTXTimestamp();  // Save T1
         stage_started_at = millis();
         Serial.printf("[TX] Poll sent to Anchor %d\n", currentAnchorId);
@@ -197,31 +252,24 @@ void loop()
     case 1:
         if (rx_status = DWM3000.receivedFrameSucc())
         {
+            int senderId = DWM3000.getSenderID();
+            int destinationId = DWM3000.getDestinationID();
+            int stage = DWM3000.ds_getStage();
             DWM3000.clearSystemStatus();
 
-            if (rx_status == 1 && DWM3000.getDestinationID() == TAG_ID)
+            if (rx_status == 1 && senderId == currentAnchorId &&
+                destinationId == TAG_ID && stage == 2)
             {
                 if (DWM3000.ds_isErrorFrame())
                 {
-                    Serial.print("[WARNING] Error frame from Anchor ");
-                    Serial.print(currentAnchorId);
-                    Serial.print("! Signal strength: ");
-                    Serial.print(DWM3000.getSignalStrength());
-                    Serial.println(" dBm");
+                    Serial.printf("[WARNING] Error frame from Anchor %d\n", currentAnchorId);
                     curr_stage = 0;
-                }
-                else if (DWM3000.ds_getStage() != 2)
-                {
-                    Serial.print("[WARNING] Unexpected stage from Anchor ");
-                    Serial.print(currentAnchorId);
-                    Serial.print(": ");
-                    Serial.println(DWM3000.ds_getStage());
-                    DWM3000.ds_sendErrorFrame();
-                    curr_stage = 0;
+                    recoverRangingRadio();
                 }
                 else
                 {
                     retry_count = 0;
+                    consecutiveFailures = 0;
                     stage_started_at = millis();
                     Serial.printf("[RX] Response from Anchor %d\n", currentAnchorId);
                     curr_stage = 2;
@@ -229,11 +277,10 @@ void loop()
             }
             else
             {
-                Serial.print("[ERROR] Receiver Error from Anchor ");
-                Serial.println(currentAnchorId);
-                DWM3000.clearSystemStatus();
+                Serial.printf("[WARNING] Ignoring packet: sender=%d dest=%d stage=%d (expected %d->%d stage=2)\n",
+                              senderId, destinationId, stage, currentAnchorId, TAG_ID);
+                DWM3000.standardRX();
             }
-            
         }
         else if (millis() - stage_started_at > RESPONSE_TIMEOUT_MS)
         {
@@ -251,7 +298,16 @@ void loop()
     // ── Stage 2: Send Final frame ─────────────────────────────────────────────
     case 2:
         currentAnchor->rx = DWM3000.readRXTimestamp();          // T4: Response arrived
-        DWM3000.ds_sendFrame(3);                                 // Send Final (Stage 3)
+        DWM3000.setSenderID(TAG_ID);
+        DWM3000.setDestinationID(currentAnchorId);
+        if (!DWM3000.ds_sendFrame(3))                            // Send Final (Stage 3)
+        {
+            Serial.printf("[ERROR] Could not transmit Final to Anchor %d; resetting session\n", currentAnchorId);
+            retry_count++;
+            curr_stage = 0;
+            recoverRangingRadio();
+            break;
+        }
         currentAnchor->t_roundA = currentAnchor->rx - currentAnchor->tx;   // T4 - T1
         currentAnchor->tx = DWM3000.readTXTimestamp();           // T5: Final sent
         currentAnchor->t_replyA = currentAnchor->tx - currentAnchor->rx;   // T5 - T4
@@ -264,31 +320,34 @@ void loop()
     case 3:
         if (rx_status = DWM3000.receivedFrameSucc())
         {
+            int senderId = DWM3000.getSenderID();
+            int destinationId = DWM3000.getDestinationID();
+            int stage = DWM3000.ds_getStage();
             DWM3000.clearSystemStatus();
-            if (rx_status == 1)
-            {
-                if(DWM3000.getDestinationID() == TAG_ID){
 
-                    if (DWM3000.ds_isErrorFrame())
-                    {
-                        Serial.print("[WARNING] Error frame from Anchor ");
-                        Serial.println(currentAnchorId);
-                        curr_stage = 0;
-                    }
-                    else
-                    {
-                        currentAnchor->clock_offset = DWM3000.getRawClockOffset();
-                        retry_count = 0;
-                        Serial.printf("[RX] Report from Anchor %d\n", currentAnchorId);
-                        curr_stage = 4;
-                    }
+            if (rx_status == 1 && senderId == currentAnchorId &&
+                destinationId == TAG_ID && stage == 4)
+            {
+                if (DWM3000.ds_isErrorFrame())
+                {
+                    Serial.printf("[WARNING] Error report from Anchor %d\n", currentAnchorId);
+                    curr_stage = 0;
+                    recoverRangingRadio();
+                }
+                else
+                {
+                    currentAnchor->clock_offset = DWM3000.getRawClockOffset();
+                    retry_count = 0;
+                    consecutiveFailures = 0;
+                    Serial.printf("[RX] Report from Anchor %d\n", currentAnchorId);
+                    curr_stage = 4;
                 }
             }
             else
             {
-                Serial.print("[ERROR] Receiver Error from Anchor ");
-                Serial.println(currentAnchorId);
-                DWM3000.clearSystemStatus();
+                Serial.printf("[WARNING] Ignoring report: sender=%d dest=%d stage=%d (expected %d->%d stage=4)\n",
+                              senderId, destinationId, stage, currentAnchorId, TAG_ID);
+                DWM3000.standardRX();
             }
         }
         else if (millis() - stage_started_at > RESPONSE_TIMEOUT_MS)

@@ -241,8 +241,9 @@ void DWM3000Class::setupGPIO()
 
 // ── Double-Sided Ranging ──────────────────────────────────────────────────────
 
-void DWM3000Class::ds_sendFrame(int stage)
+bool DWM3000Class::ds_sendFrame(int stage)
 {
+    clearSystemStatus();
     setMode(1);
     write(0x14, 0x01, sender      & 0xFF);
     write(0x14, 0x02, destination & 0xFF);
@@ -250,21 +251,23 @@ void DWM3000Class::ds_sendFrame(int stage)
     setFrameLength(4);
     TXInstantRX();
 
-    bool error = true;
-    for (int i = 0; i < 50; i++)
+    for (int i = 0; i < 200; i++)
     {
         delayMicroseconds(100);
-        if (sentFrameSucc()) { error = false; break; }
+        if (sentFrameSucc())
+        {
+            clearSystemStatus();
+            standardRX();
+            return true;
+        }
     }
-    if (error)
-    {
-        uint32_t status = read(GEN_CFG_AES_LOW_REG, 0x44);
-        Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, stage=%d\n",
-                      (unsigned long)status, sender, destination, stage);
-        Serial.println("[ERROR] Could not send frame successfully!");
-        clearSystemStatus();
-        standardRX();
-    }
+
+    uint32_t status = read(GEN_CFG_AES_LOW_REG, 0x44);
+    Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, stage=%d\n",
+                  (unsigned long)status, sender, destination, stage);
+    clearSystemStatus();
+    standardRX();
+    return false;
 }
 
 void DWM3000Class::ds_sendRTInfo(int t_roundB, int t_replyB)
