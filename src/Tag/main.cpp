@@ -4,21 +4,25 @@
 
 
 // ─── System Configuration ─────────────────────────────────────────────────────
-#define NUM_ANCHORS     1
-#define TAG_ID          10
-#define FIRST_ANCHOR_ID 1
+#define NUM_LOCAL_RADIOS 2
+#define TAG_ID           10
+#define REMOTE_ANCHOR_ID 1
 
-const uint8_t anchorChipSelectPins[NUM_ANCHORS] = {
-    4    // Single anchor CS
+// Each entry is a DWM3000 radio physically connected to this Tag ESP32.
+// Both local radios ping the same remote Anchor ESP32/DWM3000.
+const uint8_t tagRadioChipSelectPins[NUM_LOCAL_RADIOS] = {
+    4,   // Local Tag radio 0, CS
+    5    // Local Tag radio 1, CS
 };
 
-const uint8_t anchorResetPins[NUM_ANCHORS] = {
-    27   // Single anchor RST
+const uint8_t tagRadioResetPins[NUM_LOCAL_RADIOS] = {
+    27,  // Local Tag radio 0, RST
+    26   // Local Tag radio 1, RST
 };
 
-// ─── Anchor State ─────────────────────────────────────────────────────────────
-AnchorData anchors[NUM_ANCHORS];
-static int current_anchor_index = 0;
+// ─── Local Radio State ───────────────────────────────────────────────────────
+AnchorData tagRadios[NUM_LOCAL_RADIOS];
+static int current_radio_index = 0;
 static int curr_stage           = 0;
 static int rx_status            = 0;
 static unsigned long stage_started_at = 0;
@@ -89,130 +93,167 @@ void recoverRangingRadio()
 
 // ─── Anchor Management ────────────────────────────────────────────────────────
 
-void initializeAnchors()
+void initializeTagRadios()
 {
-    for (int i = 0; i < NUM_ANCHORS; i++)
+    for (int i = 0; i < NUM_LOCAL_RADIOS; i++)
     {
-        anchors[i].anchor_id = FIRST_ANCHOR_ID + i;
-        anchors[i].cs        = anchorChipSelectPins[i];
-        anchors[i].reset_pin = anchorResetPins[i];
+        tagRadios[i].anchor_id = REMOTE_ANCHOR_ID;
+        tagRadios[i].cs        = tagRadioChipSelectPins[i];
+        tagRadios[i].reset_pin = tagRadioResetPins[i];
 
-        pinMode(anchors[i].cs, OUTPUT);
-        digitalWrite(anchors[i].cs, HIGH);  // keep all devices deselected until chosen
+        pinMode(tagRadios[i].cs, OUTPUT);
+        digitalWrite(tagRadios[i].cs, HIGH);  // keep all devices deselected until chosen
     }
 }
 
-AnchorData *getCurrentAnchor()   { return &anchors[current_anchor_index]; }
-int         getCurrentAnchorId() { return anchors[current_anchor_index].anchor_id; }
+AnchorData *getCurrentAnchor()   { return &tagRadios[current_radio_index]; }
+int         getCurrentAnchorId() { return tagRadios[current_radio_index].anchor_id; }
 
 void selectAnchorDevice(int index)
 {
-    if (index < 0 || index >= NUM_ANCHORS) return;
+    if (index < 0 || index >= NUM_LOCAL_RADIOS) return;
 
-    for (int i = 0; i < NUM_ANCHORS; i++)
+    for (int i = 0; i < NUM_LOCAL_RADIOS; i++)
     {
-        pinMode(anchors[i].cs, OUTPUT);
-        digitalWrite(anchors[i].cs, HIGH);
+        pinMode(tagRadios[i].cs, OUTPUT);
+        digitalWrite(tagRadios[i].cs, HIGH);
     }
 
-    DWM3000.chipSelectPin = anchors[index].cs;
-    DWM3000.resetPin = anchors[index].reset_pin;
+    DWM3000.chipSelectPin = tagRadios[index].cs;
+    DWM3000.resetPin = tagRadios[index].reset_pin;
     digitalWrite(DWM3000.chipSelectPin, HIGH);
 }
 
-void switchToNextAnchor()
+void switchToNextRadio()
 {
-    current_anchor_index = (current_anchor_index + 1) % NUM_ANCHORS;
+    current_radio_index = (current_radio_index + 1) % NUM_LOCAL_RADIOS;
 }
 
-bool allAnchorsHaveValidData()
+bool allRadioDistancesHaveValidData()
 {
-    for (int i = 0; i < NUM_ANCHORS; i++)
-        if (anchors[i].filtered_distance <= 0) return false;
+    for (int i = 0; i < NUM_LOCAL_RADIOS; i++)
+        if (tagRadios[i].filtered_distance <= 0) return false;
     return true;
 }
-
 
 // ─── Debug / Print Helpers ────────────────────────────────────────────────────
 
 void printAllDistances()
 {
     Serial.print("Distances - ");
-    for (int i = 0; i < NUM_ANCHORS; i++)
+    for (int i = 0; i < NUM_LOCAL_RADIOS; i++)
     {
         Serial.print("A");
-        Serial.print(anchors[i].anchor_id);
+        Serial.print(tagRadios[i].anchor_id);
         Serial.print(": ");
-        if (anchors[i].filtered_distance > 0)
+        if (tagRadios[i].filtered_distance > 0)
         {
-            DWM3000.printDouble(anchors[i].filtered_distance*0.39370079, 100, false);
+            DWM3000.printDouble(tagRadios[i].filtered_distance*0.39370079, 100, false);
             Serial.print(" in");
         }
         else
         {
             Serial.print("INVALID");
         }
-        if (i < NUM_ANCHORS - 1) Serial.print(" | ");
+        if (i < NUM_LOCAL_RADIOS - 1) Serial.print(" | ");
     }
     Serial.println();
 }
 
 // ─── Arduino Entry Points ─────────────────────────────────────────────────────
 
-void setup()
+bool initializeCurrentDwm3000(int index)
 {
-    Serial.begin(115200);
-    initializeAnchors();
-
-    selectAnchorDevice(0);
-    DWM3000.begin(anchors[0].cs, anchors[0].reset_pin);
-
-    Serial.print("Initialized ");
-    Serial.print(NUM_ANCHORS);
-    Serial.println(" anchors:");
-    Serial.print("  Anchor 0 - ID: ");
-    Serial.println(anchors[0].anchor_id);
-
+    selectAnchorDevice(index);
+    DWM3000.begin(tagRadios[index].cs, tagRadios[index].reset_pin);
     DWM3000.hardReset();
     delay(200);
 
     if (!DWM3000.checkSPI())
     {
-        Serial.println("[ERROR] Could not establish SPI Connection to DWM3000!");
-        while (1);
+        Serial.printf("[ERROR] Anchor %d SPI connection failed (CS %d, RST %d)\n",
+                      tagRadios[index].anchor_id,
+                      tagRadios[index].cs,
+                      tagRadios[index].reset_pin);
+        return false;
     }
 
-    while (!DWM3000.checkForIDLE())
+    for (int attempt = 0; attempt < 20; attempt++)
     {
-        Serial.println("[ERROR] IDLE1 FAILED");
-        delay(1000);
+        if (DWM3000.checkForIDLE())
+            break;
+        if (attempt == 19)
+        {
+            Serial.printf("[ERROR] Anchor %d IDLE1 failed\n", tagRadios[index].anchor_id);
+            return false;
+        }
+        delay(50);
     }
 
     DWM3000.softReset();
     delay(200);
 
-    if (!DWM3000.checkForIDLE())
+    for (int attempt = 0; attempt < 20; attempt++)
     {
-        Serial.println("[ERROR] IDLE2 FAILED");
-        while (1);
+        if (DWM3000.checkForIDLE())
+            break;
+        if (attempt == 19)
+        {
+            Serial.printf("[ERROR] Anchor %d IDLE2 failed\n", tagRadios[index].anchor_id);
+            return false;
+        }
+        delay(50);
     }
 
     DWM3000.init();
     DWM3000.setupGPIO();
     DWM3000.setTXAntennaDelay(16350);
     DWM3000.setSenderID(TAG_ID);
-
-    Serial.println("> TAG - Single Anchor Ranging System <");
-    Serial.print("Antenna delay set to: ");
-    Serial.println(DWM3000.getTXAntennaDelay());
-    Serial.println("[INFO] Setup finished.");
-
     DWM3000.configureAsTX();
     DWM3000.clearSystemStatus();
+    DWM3000.standardRX();
+
+    Serial.printf("[INFO] Initialized DWM3000 for remote Anchor %d (CS %d, RST %d)\n",
+                  tagRadios[index].anchor_id,
+                  tagRadios[index].cs,
+                  tagRadios[index].reset_pin);
+    return true;
+}
+
+void setup()
+{
+    Serial.begin(115200);
+    initializeTagRadios();
+
+    Serial.printf("Initialized %d local DWM3000 chips:\n", NUM_LOCAL_RADIOS);
+
+    for (int i = 0; i < NUM_LOCAL_RADIOS; i++)
+    {
+        Serial.printf("  Chip %d -> remote Anchor ID %d, CS %d, RST %d\n",
+                      i,
+                      tagRadios[i].anchor_id,
+                      tagRadios[i].cs,
+                      tagRadios[i].reset_pin);
+
+        if (!initializeCurrentDwm3000(i))
+        {
+            Serial.printf("[WARNING] DWM3000 for Anchor %d failed startup\n",
+                          tagRadios[i].anchor_id);
+        }
+    }
+
+    selectAnchorDevice(current_radio_index);
+    DWM3000.clearSystemStatus();
+    DWM3000.standardRX();
+
+    Serial.println("> TAG - Two-Local-Radio Cycling Ranging System <");
+    Serial.println("[INFO] Setup finished.");
 }
 
 void loop()
 {
+    selectAnchorDevice(current_radio_index);
+
     AnchorData *currentAnchor   = getCurrentAnchor();
     int         currentAnchorId = getCurrentAnchorId();
 
@@ -223,7 +264,7 @@ void loop()
         currentAnchor->t_roundA = 0;
         currentAnchor->t_replyA = 0;
 
-        selectAnchorDevice(current_anchor_index);
+        selectAnchorDevice(current_radio_index);
 
         
         if (!DWM3000.checkSPI())
@@ -288,8 +329,9 @@ void loop()
             curr_stage = 0;
             if (++retry_count > MAX_RETRIES)
             {
-                Serial.println("[ERROR] Too many retries, recovering radio");
+                Serial.println("[ERROR] Too many retries, rotating to next anchor");
                 retry_count = 0;
+                switchToNextRadio();
             }
             recoverRangingRadio();
         }
@@ -356,8 +398,9 @@ void loop()
             curr_stage = 0;
             if (++retry_count > MAX_RETRIES)
             {
-                Serial.println("[ERROR] Too many retries, recovering radio");
+                Serial.println("[ERROR] Too many retries, rotating to next anchor");
                 retry_count = 0;
+                switchToNextRadio();
             }
             recoverRangingRadio();
         }
@@ -380,7 +423,7 @@ void loop()
 
         printAllDistances();
 
-        switchToNextAnchor();
+        switchToNextRadio();
         curr_stage = 0;
         break;
     }
