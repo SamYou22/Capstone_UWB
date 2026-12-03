@@ -10,6 +10,12 @@
 // needs its OWN CS. Separate RST lines are strongly recommended: with a shared RST,
 // re-initialising one radio also resets (and so de-configures) the others.
 //
+// Positions (x_in, y_in) are used to trilaterate the beacon (src/Vest/trilateration.h).
+// Measure each radio's antenna centre in inches from one common origin, in the plane the
+// radios lie in (the vest front, or the table top for a bench test). At least 3 radios
+// must have positions that are NOT in one line. The beacon's location is printed in the
+// same axes and units.
+//
 // Mount positions on the vest (final presentation, slide 24): chest centre, left hip,
 // right hip. Which radio is at which position is not recorded yet.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -22,12 +28,18 @@ struct VestRadioConfig
     uint8_t cs;                // chip-select GPIO (active low; idles high)
     uint8_t rst;               // RSTn GPIO (pulled low to reset, then released; never driven high)
     int     tx_antenna_delay;  // DW time units (~15.65 ps each); 16350 = uncalibrated default
+    float   x_in, y_in;        // antenna position in the radios' plane, inches (see above)
 };
 
+// PLACEHOLDER positions (a 12 x 10 in triangle), not measured. Replace them with the real
+// positions and set this to false; until then the vest flags its location output.
+constexpr bool RADIO_POSITIONS_ARE_PLACEHOLDERS = true;
+
 static const VestRadioConfig VEST_RADIOS[] = {
-    { 4, 27, 16350 },      // R0 -> over-the-air ID 10
-    { 5, 26, 16350 },      // R1 -> over-the-air ID 11
-    { 15, 25, 16350 },     // R2 -> over-the-air ID 12
+//    CS  RST  TX ant.   x_in   y_in
+    {  4, 27, 16350,    0.0f,  0.0f },   // R0 -> over-the-air ID 10
+    {  5, 26, 16350,   12.0f,  0.0f },   // R1 -> over-the-air ID 11
+    { 15, 25, 16350,    6.0f, 10.0f },   // R2 -> over-the-air ID 12
 };
 constexpr int NUM_VEST_RADIOS = sizeof(VEST_RADIOS) / sizeof(VEST_RADIOS[0]);
 static_assert(NUM_VEST_RADIOS <= MAX_VEST_RADIOS, "the beacon only answers MAX_VEST_RADIOS vest radio IDs");

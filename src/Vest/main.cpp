@@ -21,13 +21,19 @@
 // The DWM3000 driver is all-static: every DWM3000.* call goes to the radio picked by
 // the last selectRadio(k).
 //
-// Serial output (115200 baud): "[BRINGUP]" per radio at boot, then one "Distances"
-// line per completed exchange and "[STATS]" per radio every STATS_PERIOD_MS; see README.
+// Every OUTPUT_PERIOD_MS the radios' filtered distances are trilaterated into the
+// beacon's position (src/Vest/trilateration.h), using the radio positions in
+// include/vest_radios.h.
+//
+// Serial output (115200 baud): "[BRINGUP]" per radio at boot, then every OUTPUT_PERIOD_MS
+// a "Distances" line (every radio) and a "Location" line (the beacon), and "[STATS]" per
+// radio every STATS_PERIOD_MS; see README.
 // ─────────────────────────────────────────────────────────────────────────────
 #include <SPI.h>
 
 #include "DWM3000.h"
 #include "ranging_filter.h"
+#include "trilateration.h"
 #include "uwb_config.h"
 #include "vest_radios.h"   // VEST_RADIOS[]: one line per DWM3000 wired to this ESP32
 
@@ -37,6 +43,8 @@ constexpr int           REINIT_AFTER_FAILURES  = 3;     // consecutive failed ex
 constexpr int           OFFLINE_AFTER_FAILURES = 9;     // consecutive failed exchanges -> offline
 constexpr unsigned long OFFLINE_RETRY_MS       = 5000;  // how often an offline radio is retried
 constexpr unsigned long STATS_PERIOD_MS        = 5000;  // period of the [STATS] lines
+constexpr unsigned long OUTPUT_PERIOD_MS       = 250;   // period of the Distances + Location lines
+constexpr unsigned long RANGE_MAX_AGE_MS       = 1000;  // older distances are STALE: not shown or used
 constexpr float         MIN_PLAUSIBLE_CM       = -1000;  // a result outside this range is a failed exchange
 constexpr float         MAX_PLAUSIBLE_CM       = 20000;  //   (bad timestamps, not a real distance)
 constexpr float         CM_TO_INCH             = 0.39370079f;
@@ -51,6 +59,8 @@ struct RadioHealth
     uint32_t attempts = 0, successes = 0, timeouts = 0, tx_failures = 0;
     uint32_t rx_errors = 0, ignored = 0, spi_errors = 0, reinits = 0;
     uint32_t bad_results = 0;   // stale timestamp or implausible distance
+    unsigned long last_success_ms = 0;   // millis() of the last completed exchange
+    bool          has_succeeded   = false;
 };
 
 static RangeResult ranges[NUM_VEST_RADIOS];   // latest result + median filter, per radio
@@ -180,20 +190,48 @@ static void exchangeFailed(const char *why)
 
 // ─── Output ──────────────────────────────────────────────────────────────────
 
-// "Distances - R0: 40.12 in | R1: 39.80 in  (R0 raw 40.31 in)" — filtered (median) values,
-// plus the raw value just measured by radio `just_measured`.
-static void printAllDistances(int just_measured)
+// Called only between exchanges. Prints, every OUTPUT_PERIOD_MS:
+//   Distances - R0: 40.12 in | R1: 39.80 in | R2: 41.03 in
+//   Location  - x: 6.10 in, y: 32.40 in, z: 3.20 in (fit error 0.80 in, 3 radios)
+// Distances are the median-filtered values. A radio's distance is used for the location
+// only if it is online, valid, and no older than RANGE_MAX_AGE_MS.
+static void printOutputIfDue()
 {
+    static unsigned long last_print = 0;
+    if (millis() - last_print < OUTPUT_PERIOD_MS) return;
+    last_print = millis();
+
+    float radio_x[NUM_VEST_RADIOS], radio_y[NUM_VEST_RADIOS], range_in[NUM_VEST_RADIOS];
+    int   used = 0;
+
     Serial.print("Distances - ");
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
+        const RadioHealth &h = health[k];
+        const float d_in     = ranges[k].filtered_distance * CM_TO_INCH;
         Serial.printf("R%d: ", k);
-        if (!health[k].online)                Serial.print("OFFLINE");
-        else if (ranges[k].filtered_distance > 0) Serial.printf("%.2f in", ranges[k].filtered_distance * CM_TO_INCH);
-        else                                       Serial.print("INVALID");
+        if (!h.online)                                               Serial.print("OFFLINE");
+        else if (!h.has_succeeded || millis() - h.last_success_ms > RANGE_MAX_AGE_MS) Serial.print("STALE");
+        else if (ranges[k].filtered_distance <= 0)                   Serial.print("INVALID");
+        else
+        {
+            Serial.printf("%.2f in", d_in);
+            radio_x[used]  = VEST_RADIOS[k].x_in;
+            radio_y[used]  = VEST_RADIOS[k].y_in;
+            range_in[used] = d_in;
+            used++;
+        }
         if (k < NUM_VEST_RADIOS - 1) Serial.print(" | ");
     }
-    Serial.printf("  (R%d raw %.2f in)\n", just_measured, ranges[just_measured].distance * CM_TO_INCH);
+    Serial.println();
+
+    const BeaconFix fix = trilaterate(radio_x, radio_y, range_in, used);
+    if (fix.ok)
+        Serial.printf("Location  - x: %.2f in, y: %.2f in, z: %.2f in (fit error %.2f in, %d radios)%s\n",
+                      fix.x, fix.y, fix.z, fix.fit_error, used,
+                      RADIO_POSITIONS_ARE_PLACEHOLDERS ? " [placeholder radio positions]" : "");
+    else
+        Serial.printf("Location  - unknown: %s (have %d)\n", fix.why_not, used);
 }
 
 static void printStatsIfDue()
@@ -235,8 +273,12 @@ void setup()
     Serial.printf("> VEST - %d DWM3000 radios, DS-TWR with beacon ID %d <\n", NUM_VEST_RADIOS, BEACON_ID);
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        Serial.printf("  R%d: ID %d, CS %d, RST %d\n", k, radioId(k), VEST_RADIOS[k].cs, VEST_RADIOS[k].rst);
+        Serial.printf("  R%d: ID %d, CS %d, RST %d, position x %.2f in, y %.2f in\n", k, radioId(k),
+                      VEST_RADIOS[k].cs, VEST_RADIOS[k].rst, VEST_RADIOS[k].x_in, VEST_RADIOS[k].y_in);
     }
+    if (RADIO_POSITIONS_ARE_PLACEHOLDERS)
+        Serial.println("[TRILAT] WARNING: radio positions are placeholders (include/vest_radios.h); the location is not real yet.");
+    trilaterationSelfTest();
 
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
@@ -253,7 +295,11 @@ void setup()
 void loop()
 {
     printStatsIfDue();
-    if (state == VestState::SEND_POLL) serviceOfflineRadios();
+    if (state == VestState::SEND_POLL)   // between exchanges: safe to do slow work
+    {
+        serviceOfflineRadios();
+        printOutputIfDue();
+    }
     if (active < 0) { delay(10); return; }
 
     RadioHealth &h = health[active];
@@ -389,7 +435,8 @@ void loop()
 
             h.successes++;
             h.consecutive_failures = 0;
-            printAllDistances(active);
+            h.last_success_ms      = millis();
+            h.has_succeeded        = true;
             advanceToNextRadio();
         }
         break;
