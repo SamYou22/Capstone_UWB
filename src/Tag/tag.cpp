@@ -55,30 +55,34 @@ void DWM3000Class::begin(uint8_t cs, uint8_t resetPin)
     Serial.println("[INFO] SPI ready");
 }
 
-void DWM3000Class::init()
+// Polls the selected chip for IDLE, up to 20 x 100 ms. Never blocks forever.
+static bool waitForIdleBounded(const char *stage_name)
+{
+    for (int attempt = 0; attempt < 20; attempt++)
+    {
+        if (DWM3000Class::checkForIDLE()) return true;
+        Serial.printf("[WARNING] IDLE FAILED (%s)\n", stage_name);
+        delay(100);
+    }
+    return false;
+}
+
+bool DWM3000Class::init()
 {
     if (!checkForDevID())
     {
         Serial.println("[ERROR] Dev ID is wrong! Aborting!");
-        return;
+        return false;
     }
 
     setBitHigh(GEN_CFG_AES_LOW_REG, 0x10, 4);
 
-    while (!checkForIDLE())
-    {
-        Serial.println("[WARNING] IDLE FAILED (stage 1)");
-        delay(100);
-    }
+    if (!waitForIdleBounded("stage 1")) return false;
 
     softReset();
     delay(200);
 
-    while (!checkForIDLE())
-    {
-        Serial.println("[WARNING] IDLE FAILED (stage 2)");
-        delay(100);
-    }
+    if (!waitForIdleBounded("stage 2")) return false;
 
     uint32_t ldo_low   = readOTP(0x04);
     uint32_t ldo_high  = readOTP(0x05);
@@ -96,7 +100,7 @@ void DWM3000Class::init()
     write(FS_CTRL_REG, 0x14, xtrim_value);
     if (DEBUG_OUTPUT) { Serial.print("xtrim: "); Serial.println(xtrim_value); }
 
-    writeSysConfig();
+    bool config_ok = writeSysConfig();
     write(0x00, 0x3C, 0xFFFFFFFF);
     write(0x00, 0x40, 0xFFFF);
     write(0x0A, 0x00, 0x000900, 3);
@@ -122,9 +126,10 @@ void DWM3000Class::init()
     write(0x11, 0x04, 0xB40200);
     write(0x11, 0x08, 0x80030738);
     Serial.println("[INFO] Initialization finished.\n");
+    return config_ok;
 }
 
-void DWM3000Class::writeSysConfig()
+bool DWM3000Class::writeSysConfig()
 {
     int usr_cfg = (STDRD_SYS_CONFIG & 0xFFF) | (config[5] << 3) | (config[6] << 4);
     write(GEN_CFG_AES_LOW_REG, 0x10, usr_cfg);
@@ -226,6 +231,7 @@ void DWM3000Class::writeSysConfig()
     write(RF_CONF_REG, 0x48, ldo_ctrl_val);
     write(0x0E, 0x02, 0x01);
     setTXAntennaDelay(ANTENNA_DELAY);
+    return success && succ;   // PLL locked && PGF calibration complete
 }
 
 void DWM3000Class::configureAsTX()
@@ -405,8 +411,10 @@ void DWM3000Class::setDestinationID(int destID)   { destination = destID;   }
 
 int DWM3000Class::receivedFrameSucc()
 {
+    // 1 = good frame (RXFCG: FCS/CRC good), 2 = receive error, 0 = nothing yet.
+    // RXFR alone is not enough: it is also set for frames whose FCS is bad.
     int sys_stat = read(GEN_CFG_AES_LOW_REG, 0x44);
-    if ((sys_stat & SYS_STATUS_FRAME_RX_SUCC) > 0) return 1;
+    if ((sys_stat & SYS_STATUS_FRAME_RX_GOOD) > 0) return 1;
     if ((sys_stat & SYS_STATUS_RX_ERR)        > 0) return 2;
     return 0;
 }
@@ -560,6 +568,7 @@ void DWM3000Class::delayedTX()       { writeFastCommand(0x03); }
 void DWM3000Class::standardTX()      { writeFastCommand(0x01); }
 void DWM3000Class::standardRX()      { writeFastCommand(0x02); }
 void DWM3000Class::TXInstantRX()     { writeFastCommand(0x0C); }
+void DWM3000Class::forceTRXOff()     { writeFastCommand(0x00); }   // CMD_TXRXOFF
 
 // ── Firmware Interaction ──────────────────────────────────────────────────────
 

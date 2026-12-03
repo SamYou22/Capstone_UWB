@@ -14,8 +14,9 @@
 #define FCS_LEN                2
 #define STDRD_SYS_CONFIG       0x188
 #define DTUNE0_CONFIG          0x0F
-#define SYS_STATUS_FRAME_RX_SUCC 0x2000
-#define SYS_STATUS_RX_ERR        0x4279000
+#define SYS_STATUS_FRAME_RX_SUCC 0x2000      // RXFR: a frame is in the RX buffer (FCS may be bad!)
+#define SYS_STATUS_FRAME_RX_GOOD 0x4000      // RXFCG: frame received AND its FCS (CRC) is good
+#define SYS_STATUS_RX_ERR        0x4279000   // RXPHE|RXFCE|RXFSL|RXFTO|CIAERR|RXPTO|RXSTO
 #define SYS_STATUS_FRAME_TX_SUCC 0x80
 
 // Preamble lengths
@@ -104,8 +105,8 @@ public:
     // Chip Setup
     static void spiSelect(uint8_t cs);
     static void begin();
-    static void init();
-    static void writeSysConfig();
+    static bool init();            // full configuration; false if DEV_ID/IDLE/PLL/PGF fails
+    static bool writeSysConfig();  // false if the PLL does not lock or PGF calibration fails
     static void configureAsTX();
     static void setupGPIO();
 
@@ -170,6 +171,7 @@ public:
     static void standardTX();
     static void standardRX();
     static void TXInstantRX();
+    static void forceTRXOff();     // fast command CMD_TXRXOFF (0x00): stop TX/RX, go IDLE
 
     // Firmware Interaction
     static void softReset();
@@ -211,4 +213,6 @@ private:
 extern DWM3000Class DWM3000;
 
 // ─── Radio Reset Helper ───────────────────────────────────────────────────────
-void resetRadio();
+// Full bring-up (hard reset -> soft reset -> init() -> GPIO, antenna delay, sender ID,
+// TX RF settings, status clear, RX on). Used at boot and for recovery. False on failure.
+bool resetRadio(int sender_id, int tx_antenna_delay);
