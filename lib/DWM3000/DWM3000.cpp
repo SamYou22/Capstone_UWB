@@ -87,7 +87,18 @@ const char *DWM3000Class::bringUp(int sender_id, int tx_antenna_delay, int dev_i
         Serial.printf("[BRINGUP] DEV_ID 0x%08lX %s (attempt %d/%d)\n",
                       (unsigned long)dev_id, dev_id_ok ? "OK" : "WRONG", attempt, dev_id_attempts);
     }
-    if (!dev_id_ok)    return "DEV_ID (wiring, CS, power?)";
+    if (!dev_id_ok)
+    {
+        // After release a powered DW3000 holds RSTn high itself; with no power (or RSTn
+        // shorted low) the line stays low. An unpowered, floating line can read either way,
+        // so this is a hint, not proof.
+        bool rst_high = digitalRead(resetPin) == HIGH;
+        Serial.printf("[BRINGUP] RSTn (GPIO %d) reads %s after release: %s\n", resetPin,
+                      rst_high ? "HIGH" : "LOW",
+                      rst_high ? "chip looks powered; check CS, MISO, SCK, MOSI"
+                               : "no 3V3/GND at the radio, or RSTn held low");
+        return "DEV_ID (wiring, CS, power?)";
+    }
     if (!waitForIdle()) return "IDLE after hard reset";
 
     softReset();
