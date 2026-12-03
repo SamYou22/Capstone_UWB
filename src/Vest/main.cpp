@@ -37,6 +37,8 @@ constexpr int           REINIT_AFTER_FAILURES  = 3;     // consecutive failed ex
 constexpr int           OFFLINE_AFTER_FAILURES = 9;     // consecutive failed exchanges -> offline
 constexpr unsigned long OFFLINE_RETRY_MS       = 5000;  // how often an offline radio is retried
 constexpr unsigned long STATS_PERIOD_MS        = 5000;  // period of the [STATS] lines
+constexpr float         MIN_PLAUSIBLE_CM       = -1000;  // a result outside this range is a failed exchange
+constexpr float         MAX_PLAUSIBLE_CM       = 20000;  //   (bad timestamps, not a real distance)
 constexpr float         CM_TO_INCH             = 0.39370079f;
 #define VERBOSE_EXCHANGE 0                              // 1 = log ignored frames
 
@@ -48,6 +50,7 @@ struct RadioHealth
     unsigned long next_bringup_ms      = 0;   // when an offline radio is retried
     uint32_t attempts = 0, successes = 0, timeouts = 0, tx_failures = 0;
     uint32_t rx_errors = 0, ignored = 0, spi_errors = 0, reinits = 0;
+    uint32_t bad_results = 0;   // stale timestamp or implausible distance
 };
 
 static RangeResult ranges[NUM_VEST_RADIOS];   // latest result + median filter, per radio
@@ -203,11 +206,12 @@ static void printStatsIfDue()
     {
         const RadioHealth &h = health[k];
         float pct = h.attempts ? 100.0f * h.successes / h.attempts : 0.0f;
-        Serial.printf("[STATS] R%d %s attempts %lu ok %lu (%.1f%%) timeout %lu tx_fail %lu rx_err %lu ignored %lu spi_err %lu reinit %lu\n",
+        Serial.printf("[STATS] R%d %s attempts %lu ok %lu (%.1f%%) timeout %lu tx_fail %lu rx_err %lu ignored %lu spi_err %lu bad_result %lu reinit %lu\n",
                       k, h.online ? "online " : "OFFLINE",
                       (unsigned long)h.attempts, (unsigned long)h.successes, pct,
                       (unsigned long)h.timeouts, (unsigned long)h.tx_failures, (unsigned long)h.rx_errors,
-                      (unsigned long)h.ignored, (unsigned long)h.spi_errors, (unsigned long)h.reinits);
+                      (unsigned long)h.ignored, (unsigned long)h.spi_errors, (unsigned long)h.bad_results,
+                      (unsigned long)h.reinits);
     }
 }
 
@@ -276,7 +280,14 @@ void loop()
             exchangeFailed("Poll TX failed");
             break;
         }
+        long long prev_t5 = r.tx;
         r.tx             = DWM3000.readTXTimestamp();   // T1
+        if (r.tx == prev_t5)   // TX_STAMP did not change: the radio's timestamps are stuck
+        {
+            h.bad_results++;
+            exchangeFailed("TX timestamp did not update (stale T1)");
+            break;
+        }
         state            = VestState::WAIT_RESPONSE;
         state_started_at = millis();
         break;
@@ -325,7 +336,14 @@ void loop()
         if (state == VestState::WAIT_RESPONSE)
         {
             // ── timing-critical: no Serial output between T4 and T5 ──
+            long long prev_t4 = r.rx;
             r.rx = DWM3000.readRXTimestamp();             // T4
+            if (r.rx == prev_t4)   // RX timestamp did not change: CIA result stuck
+            {
+                h.bad_results++;
+                exchangeFailed("RX timestamp did not update (stale T4)");
+                break;
+            }
             DWM3000.clearSystemStatus();
             if (!DWM3000.sendRangingFrame(FRAME_FINAL))
             {
@@ -333,9 +351,16 @@ void loop()
                 exchangeFailed("Final TX failed");
                 break;
             }
-            r.t_roundA = r.rx - r.tx;                     // T4 - T1
+            long long t1 = r.tx;
+            r.t_roundA = r.rx - t1;                       // T4 - T1
             r.tx       = DWM3000.readTXTimestamp();       // T5
             r.t_replyA = r.tx - r.rx;                     // T5 - T4
+            if (r.tx == t1)
+            {
+                h.bad_results++;
+                exchangeFailed("TX timestamp did not update (stale T5)");
+                break;
+            }
             state            = VestState::WAIT_REPORT;
             state_started_at = millis();
         }
@@ -347,7 +372,17 @@ void loop()
             DWM3000.clearSystemStatus();
 
             int tof_ticks = DWM3000.computeTofTicks(r.t_roundA, r.t_replyA, t_roundB, t_replyB, r.clock_offset);
-            r.distance           = DWM3000.convertToCM(tof_ticks);
+            float distance_cm = DWM3000.convertToCM(tof_ticks);
+            if (distance_cm < MIN_PLAUSIBLE_CM || distance_cm > MAX_PLAUSIBLE_CM)
+            {
+                // Seen once after a radio glitch + re-init: every later result was garbage
+                // while the exchange itself "succeeded". Count it as a failure so the
+                // recovery policy (re-init, offline) acts instead of printing nonsense.
+                h.bad_results++;
+                exchangeFailed("implausible distance (bad timestamps)");
+                break;
+            }
+            r.distance           = distance_cm;
             r.signal_strength    = DWM3000.getSignalStrength();
             r.fp_signal_strength = DWM3000.getFirstPathSignalStrength();
             updateFilteredDistance(r);

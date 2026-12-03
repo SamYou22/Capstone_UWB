@@ -43,6 +43,7 @@ static BeaconState   state              = BeaconState::WAIT_POLL;
 static int           session_peer       = -1;  // over-the-air ID of the vest radio being served
 static long long     t2_poll_rx         = 0;   // T2
 static long long     t3_response_tx     = 0;   // T3
+static long long     last_rx_stamp      = 0;   // previous T2 or T6, to catch a stuck RX timestamp
 static int           t_replyB           = 0;   // T3 - T2
 static unsigned long final_wait_started = 0;   // millis() when the Response went out
 static unsigned long last_success_ms    = 0;   // last Report sent
@@ -52,6 +53,7 @@ static unsigned long last_rx_activity_ms = 0;  // last frame or RX error seen
 static uint32_t polls_from[MAX_VEST_RADIOS]  = {0};   // indexed by sender ID - VEST_RADIO_ID_BASE
 static uint32_t reports_to[MAX_VEST_RADIOS]  = {0};
 static uint32_t final_timeouts = 0, rx_errors = 0, ignored_frames = 0, tx_failures = 0, reinits = 0;
+static uint32_t stale_timestamps = 0;   // RX timestamp equal to the previous one: radio needs a re-init
 
 static bool isVestRadioId(int id)
 {
@@ -84,9 +86,10 @@ static void printStatsIfDue()
     Serial.print(" | reports");
     for (int i = 0; i < MAX_VEST_RADIOS; i++)
         if (reports_to[i]) Serial.printf(" %d:%lu", VEST_RADIO_ID_BASE + i, (unsigned long)reports_to[i]);
-    Serial.printf(" | final_timeouts %lu rx_errors %lu ignored %lu tx_fail %lu reinit %lu\n",
+    Serial.printf(" | final_timeouts %lu rx_errors %lu ignored %lu tx_fail %lu stale_ts %lu reinit %lu\n",
                   (unsigned long)final_timeouts, (unsigned long)rx_errors,
-                  (unsigned long)ignored_frames, (unsigned long)tx_failures, (unsigned long)reinits);
+                  (unsigned long)ignored_frames, (unsigned long)tx_failures,
+                  (unsigned long)stale_timestamps, (unsigned long)reinits);
 }
 
 // Full bring-up (hard reset -> soft reset -> init() -> settings), then receiver on.
@@ -195,6 +198,15 @@ void loop()
     {
         // ── timing-critical: no Serial output until the Response is on air ──
         t2_poll_rx = DWM3000.readRXTimestamp();                 // T2
+        if (t2_poll_rx == last_rx_stamp)   // stuck RX timestamp: drop it; no exchange
+        {                                  // completes, so REINIT_IDLE_MS re-inits the radio
+            stale_timestamps++;
+            endSession();
+            DWM3000.clearSystemStatus();
+            DWM3000.startRx();
+            return;
+        }
+        last_rx_stamp = t2_poll_rx;
         DWM3000.clearSystemStatus();
         DWM3000.setDestinationID(sender);
         if (!DWM3000.sendRangingFrame(FRAME_RESPONSE))              // receiver is re-armed either way
@@ -217,6 +229,15 @@ void loop()
         frame_type == FRAME_FINAL && sender == session_peer)
     {
         long long t6_final_rx = DWM3000.readRXTimestamp();     // T6
+        if (t6_final_rx == last_rx_stamp)   // stuck RX timestamp (see the T2 check)
+        {
+            stale_timestamps++;
+            endSession();
+            DWM3000.clearSystemStatus();
+            DWM3000.startRx();
+            return;
+        }
+        last_rx_stamp = t6_final_rx;
         int t_roundB = (int)(t6_final_rx - t3_response_tx);
         DWM3000.clearSystemStatus();
         DWM3000.setDestinationID(session_peer);

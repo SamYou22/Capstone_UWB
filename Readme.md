@@ -171,8 +171,10 @@ improve accuracy.
 | Vest: wait for Response, wait for Report | 100 ms | Exchange fails; move to the next radio |
 | Vest: consecutive failures on one radio | 3 (and 6) | Full re-init of that radio (`[RECOVERY]`) |
 | Vest: consecutive failures on one radio | 9, or a failed re-init | Radio goes `[OFFLINE]`; retried every 5 s |
+| Vest: timestamp did not change, or distance outside −10 m … 200 m | every exchange | Exchange counts as failed (`bad_result`), so the rows above apply |
 | Beacon: wait for Final | 100 ms | Session dropped; receiver re-armed |
 | Beacon: no RX activity | 2 s | Receiver re-armed |
+| Beacon: RX timestamp equal to the previous one | every frame | Frame dropped (`stale_ts`); no exchange completes, so the 10 s re-init follows |
 | Beacon: no completed exchange | 10 s | Full radio re-init (`[RECOVERY]`) |
 
 Neither board reboots itself or hangs on a bad radio. The beacon keeps working through vest
@@ -202,12 +204,13 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 | `[FAIL] Rk: timeout waiting for Report` | The Response arrived but the Report did not | Usually range or RF; check the beacon's `final_timeouts` |
 | `[FAIL] Rk: Poll TX failed` / `Final TX failed` | The radio did not report TX done | Radio unconfigured or a power problem; recovery re-inits it |
 | `[FAIL] Rk: SPI check (DEV_ID) failed` with `[ERROR] DEV_ID IS WRONG!` | Radio unplugged, unpowered or a bus fault | Check the harness; bus tests A and I |
+| `[FAIL] Rk: RX timestamp did not update (stale T4)` / `TX timestamp did not update (stale T1/T5)` / `implausible distance (bad timestamps)` | The exchange completed but its timestamps are invalid (counted as `bad_result`) | Recovery re-inits the radio. If it keeps happening, power-cycle the radio; seen once after a radio glitch |
 | `[RECOVERY] Rk: full re-init after n failed exchanges` | Automatic re-init (every 3 failures) | None, unless it repeats |
 | `[OFFLINE] Rk: <reason>. Retrying every 5000 ms.` | Radio *k* taken out of rotation; the others keep ranging | Fix the radio; it comes back by itself |
 | `[ONLINE] Rk is back online` | A retry succeeded | — |
 | `[ERROR] No radio came up. Retrying offline radios periodically.` | Every radio failed bring-up | Check the shared SPI lines and the 3.3 V supply |
 | `Distances - R0: 40.12 in \| R1: 39.80 in  (R1 raw 40.31 in)` | One line per completed exchange: the median per radio, plus the raw value just measured | `INVALID`: no valid sample yet for that radio. `OFFLINE`: radio out of rotation |
-| `[STATS] R0 online  attempts … ok … (99.9%) timeout … tx_fail … rx_err … ignored … spi_err … reinit …` | Per-radio counters since boot, every 5 s | Healthy: ok ≥ 95 %. High `rx_err`: RF or power. High `ignored`: another device on air, or a stale frame. `spi_err` > 0: bus or power fault |
+| `[STATS] R0 online  attempts … ok … (99.9%) timeout … tx_fail … rx_err … ignored … spi_err … bad_result … reinit …` | Per-radio counters since boot, every 5 s | Healthy: ok ≥ 95 %. High `rx_err`: RF or power. High `ignored`: another device on air, or a stale frame. `spi_err` > 0: bus or power fault. `bad_result` > 0: invalid timestamps (see `[FAIL]` above) |
 
 ### Beacon (115200 baud)
 
@@ -216,7 +219,7 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 | `> BEACON 1 - DS-TWR responder for vest radio IDs 10..17 <` | Boot banner | — |
 | `[BRINGUP] DEV_ID 0xDECA0302 OK (attempt 1/3)` … `[INFO] Radio bring-up complete.` | Radio initialised | — |
 | `[ERROR] Radio bring-up failed at: <step>` then `… retrying in 2 s` | The beacon's radio is not answering | Wiring or power on the beacon |
-| `[STATS] up Ns \| polls 10:n 11:n \| reports 10:n 11:n \| final_timeouts … rx_errors … ignored … tx_fail … reinit …` | Every 5 s: Polls received and Reports sent per vest radio ID, since boot | A vest radio missing from `polls` is not being heard; check its TX path (antenna, power). `polls` ≫ `reports`: Finals are lost (see `final_timeouts`) |
+| `[STATS] up Ns \| polls 10:n 11:n \| reports 10:n 11:n \| final_timeouts … rx_errors … ignored … tx_fail … stale_ts … reinit …` | Every 5 s: Polls received and Reports sent per vest radio ID, since boot | A vest radio missing from `polls` is not being heard; check its TX path (antenna, power). `polls` ≫ `reports`: Finals are lost (see `final_timeouts`). `stale_ts` growing: the beacon's RX timestamp is stuck; it re-inits itself after 10 s without an exchange |
 | `[RECOVERY] No completed exchange for 10000 ms; full radio re-init` | Self-recovery while idle | Normal while the vest is off; otherwise investigate |
 
 Set `VERBOSE_EXCHANGE 1` at the top of either `main.cpp` to log every ignored frame (and,
