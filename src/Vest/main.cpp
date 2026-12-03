@@ -1,15 +1,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// TAG firmware (PlatformIO env "tag"): one ESP32 driving SEVERAL DWM3000 radios that
-// share one SPI bus (SCK 18 / MISO 19 / MOSI 23), each with its own CS and RST pin.
-// The reports/slides call this the "anchor unit" on the operator's vest.
+// VEST firmware (PlatformIO env "vest"): the operator's ESP32 driving SEVERAL DWM3000
+// radios that share one SPI bus (SCK 18 / MISO 19 / MOSI 23), each with its own CS and
+// RST pin (table in include/vest_radios.h). The reports/slides call this the "anchor
+// unit" and each of its radios an "anchor".
 //
 // The radios take turns. The active radio runs one full DS-TWR exchange (initiator)
-// with the single anchor (responder, src/Anchor), then the next radio takes over:
+// with the beacon (responder, src/Beacon), then the next radio takes over:
 //
-//   radio k (ID TAG_RADIO_ID_BASE + k)        anchor (ANCHOR_ID)
-//   T1  Poll     (stage 1)  ───────────────▶  T2
+//   vest radio k (ID VEST_RADIO_ID_BASE + k)   beacon (BEACON_ID)
+//   T1  Poll     (type 1)   ───────────────▶  T2
 //   T4          ◀───────────────  Response (2) T3
-//   T5  Final    (stage 3)  ───────────────▶  T6
+//   T5  Final    (type 3)   ───────────────▶  T6
 //               ◀───────────────  Report   (4) [t_roundB = T6-T3, t_replyB = T3-T2]
 //   t_roundA = T4 - T1, t_replyA = T5 - T4   (all four from radio k's own clock)
 //
@@ -19,27 +20,16 @@
 //
 // The DWM3000 driver is all-static: every DWM3000.* call goes to the radio picked by
 // the last selectRadio(k).
+//
+// Serial output (115200 baud): "[BRINGUP]" per radio at boot, then one "Distances"
+// line per completed exchange and "[STATS]" per radio every STATS_PERIOD_MS; see README.
 // ─────────────────────────────────────────────────────────────────────────────
 #include <SPI.h>
 
 #include "DWM3000.h"
 #include "ranging_filter.h"
 #include "uwb_config.h"
-
-// ─── Radio table: ONE LINE PER DWM3000 WIRED TO THIS ESP32 ───────────────────
-struct TagRadioConfig
-{
-    uint8_t cs;                // chip-select GPIO (active low; idles high)
-    uint8_t rst;               // RSTn GPIO (pulled low to reset, then released; never driven high)
-    int     tx_antenna_delay;  // DW time units (~15.65 ps); 16350 = uncalibrated default
-};
-
-static const TagRadioConfig TAG_RADIO_CONFIG[] = {
-    { 4, 27, 16350 },   // radio 0 -> over-the-air ID 10
-    { 5, 26, 16350 },   // radio 1 -> over-the-air ID 11
-};
-constexpr int NUM_LOCAL_RADIOS = sizeof(TAG_RADIO_CONFIG) / sizeof(TAG_RADIO_CONFIG[0]);
-static_assert(NUM_LOCAL_RADIOS <= MAX_TAG_RADIOS, "anchor only answers MAX_TAG_RADIOS tag IDs");
+#include "vest_radios.h"   // VEST_RADIOS[]: one line per DWM3000 wired to this ESP32
 
 // ─── Timing / recovery policy ────────────────────────────────────────────────
 constexpr unsigned long RESPONSE_TIMEOUT_MS    = 100;   // wait for Response, and for Report
@@ -51,7 +41,7 @@ constexpr float         CM_TO_INCH             = 0.39370079f;
 #define VERBOSE_EXCHANGE 0                              // 1 = log ignored frames
 
 // ─── Per-radio state ─────────────────────────────────────────────────────────
-struct TagRadioHealth
+struct RadioHealth
 {
     bool          online               = false;
     int           consecutive_failures = 0;
@@ -60,31 +50,32 @@ struct TagRadioHealth
     uint32_t rx_errors = 0, ignored = 0, spi_errors = 0, reinits = 0;
 };
 
-AnchorData            tagRadios[NUM_LOCAL_RADIOS];      // ranging data per radio (timestamps, filter)
-static TagRadioHealth radioHealth[NUM_LOCAL_RADIOS];
+static RangeResult ranges[NUM_VEST_RADIOS];   // latest result + median filter, per radio
+static RadioHealth health[NUM_VEST_RADIOS];   // online state and counters, per radio
 
-enum ExchangeStage
+// State of the exchange the active radio is running.
+enum class VestState
 {
     SEND_POLL,      // next: send Poll (T1)
     WAIT_RESPONSE,  // Poll sent; on Response: T4, send Final (T5)
     WAIT_REPORT,    // Final sent; on Report: compute distance
 };
 
-static ExchangeStage stage            = SEND_POLL;
+static VestState     state            = VestState::SEND_POLL;
 static int           active           = -1;   // radio currently ranging; -1 = none online
-static unsigned long stage_started_at = 0;
+static unsigned long state_started_at = 0;    // millis() when the current wait began
 
-static int radioId(int k) { return TAG_RADIO_ID_BASE + k; }
+static int radioId(int k) { return VEST_RADIO_ID_BASE + k; }   // over-the-air ID of radio k
 
 // ─── Radio selection ─────────────────────────────────────────────────────────
 
 // Points the (all-static) driver at radio k; all other radios stay deselected.
 static void selectRadio(int k)
 {
-    for (int i = 0; i < NUM_LOCAL_RADIOS; i++)
-        digitalWrite(TAG_RADIO_CONFIG[i].cs, HIGH);
-    DWM3000.chipSelectPin = TAG_RADIO_CONFIG[k].cs;
-    DWM3000.resetPin      = TAG_RADIO_CONFIG[k].rst;
+    for (int i = 0; i < NUM_VEST_RADIOS; i++)
+        digitalWrite(VEST_RADIOS[i].cs, HIGH);
+    DWM3000.chipSelectPin = VEST_RADIOS[k].cs;
+    DWM3000.resetPin      = VEST_RADIOS[k].rst;
 }
 
 // Full bring-up of radio k (DWM3000Class::bringUp: hard reset -> DEV_ID -> soft reset
@@ -92,7 +83,7 @@ static void selectRadio(int k)
 // ALWAYS follows a reset. Leaves the radio idle (TRXOFF). Never blocks forever.
 static bool bringUpRadio(int k, int dev_id_attempts)
 {
-    const TagRadioConfig &cfg = TAG_RADIO_CONFIG[k];
+    const VestRadioConfig &cfg = VEST_RADIOS[k];
     Serial.printf("[BRINGUP] R%d (ID %d, CS %d, RST %d)\n", k, radioId(k), cfg.cs, cfg.rst);
     selectRadio(k);
 
@@ -108,8 +99,8 @@ static bool bringUpRadio(int k, int dev_id_attempts)
 
 static void markOffline(int k, const char *why)
 {
-    radioHealth[k].online          = false;
-    radioHealth[k].next_bringup_ms = millis() + OFFLINE_RETRY_MS;
+    health[k].online          = false;
+    health[k].next_bringup_ms = millis() + OFFLINE_RETRY_MS;
     Serial.printf("[OFFLINE] R%d: %s. Retrying every %lu ms.\n", k, why, OFFLINE_RETRY_MS);
 }
 
@@ -123,12 +114,12 @@ static void advanceToNextRadio()
         DWM3000.forceTRXOff();
         DWM3000.clearSystemStatus();
     }
-    stage = SEND_POLL;
+    state = VestState::SEND_POLL;
 
-    for (int step = 1; step <= NUM_LOCAL_RADIOS; step++)
+    for (int step = 1; step <= NUM_VEST_RADIOS; step++)
     {
-        int k = (active + step + NUM_LOCAL_RADIOS) % NUM_LOCAL_RADIOS;
-        if (radioHealth[k].online)
+        int k = (active + step + NUM_VEST_RADIOS) % NUM_VEST_RADIOS;
+        if (health[k].online)
         {
             active = k;
             selectRadio(k);
@@ -141,9 +132,9 @@ static void advanceToNextRadio()
 // Retries offline radios whose retry time has come. Called only between exchanges.
 static void serviceOfflineRadios()
 {
-    for (int k = 0; k < NUM_LOCAL_RADIOS; k++)
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        TagRadioHealth &h = radioHealth[k];
+        RadioHealth &h = health[k];
         if (h.online || (long)(millis() - h.next_bringup_ms) < 0) continue;
 
         if (bringUpRadio(k, 1))
@@ -165,7 +156,7 @@ static void serviceOfflineRadios()
 // moves on to the next radio.
 static void exchangeFailed(const char *why)
 {
-    TagRadioHealth &h = radioHealth[active];
+    RadioHealth &h = health[active];
     h.consecutive_failures++;
     DWM3000.forceTRXOff();
     DWM3000.clearSystemStatus();
@@ -191,15 +182,15 @@ static void exchangeFailed(const char *why)
 static void printAllDistances(int just_measured)
 {
     Serial.print("Distances - ");
-    for (int k = 0; k < NUM_LOCAL_RADIOS; k++)
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
         Serial.printf("R%d: ", k);
-        if (!radioHealth[k].online)                Serial.print("OFFLINE");
-        else if (tagRadios[k].filtered_distance > 0) Serial.printf("%.2f in", tagRadios[k].filtered_distance * CM_TO_INCH);
+        if (!health[k].online)                Serial.print("OFFLINE");
+        else if (ranges[k].filtered_distance > 0) Serial.printf("%.2f in", ranges[k].filtered_distance * CM_TO_INCH);
         else                                       Serial.print("INVALID");
-        if (k < NUM_LOCAL_RADIOS - 1) Serial.print(" | ");
+        if (k < NUM_VEST_RADIOS - 1) Serial.print(" | ");
     }
-    Serial.printf("  (R%d raw %.2f in)\n", just_measured, tagRadios[just_measured].distance * CM_TO_INCH);
+    Serial.printf("  (R%d raw %.2f in)\n", just_measured, ranges[just_measured].distance * CM_TO_INCH);
 }
 
 static void printStatsIfDue()
@@ -208,9 +199,9 @@ static void printStatsIfDue()
     if (millis() - last_print < STATS_PERIOD_MS) return;
     last_print = millis();
 
-    for (int k = 0; k < NUM_LOCAL_RADIOS; k++)
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        const TagRadioHealth &h = radioHealth[k];
+        const RadioHealth &h = health[k];
         float pct = h.attempts ? 100.0f * h.successes / h.attempts : 0.0f;
         Serial.printf("[STATS] R%d %s attempts %lu ok %lu (%.1f%%) timeout %lu tx_fail %lu rx_err %lu ignored %lu spi_err %lu reinit %lu\n",
                       k, h.online ? "online " : "OFFLINE",
@@ -229,27 +220,24 @@ void setup()
 
     // Deselect EVERY radio before any SPI traffic: a floating CS would let two radios
     // drive MISO at once. RSTn lines are released (input), never driven high.
-    for (int k = 0; k < NUM_LOCAL_RADIOS; k++)
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        pinMode(TAG_RADIO_CONFIG[k].cs, OUTPUT);
-        digitalWrite(TAG_RADIO_CONFIG[k].cs, HIGH);
-        pinMode(TAG_RADIO_CONFIG[k].rst, INPUT);
+        pinMode(VEST_RADIOS[k].cs, OUTPUT);
+        digitalWrite(VEST_RADIOS[k].cs, HIGH);
+        pinMode(VEST_RADIOS[k].rst, INPUT);
     }
     SPI.begin();   // VSPI defaults: SCK 18, MISO 19, MOSI 23; 1 MHz
 
-    Serial.printf("> TAG - %d local DWM3000 radios, DS-TWR with anchor ID %d <\n", NUM_LOCAL_RADIOS, ANCHOR_ID);
-    for (int k = 0; k < NUM_LOCAL_RADIOS; k++)
+    Serial.printf("> VEST - %d DWM3000 radios, DS-TWR with beacon ID %d <\n", NUM_VEST_RADIOS, BEACON_ID);
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        tagRadios[k].anchor_id = ANCHOR_ID;
-        tagRadios[k].cs        = TAG_RADIO_CONFIG[k].cs;
-        tagRadios[k].reset_pin = TAG_RADIO_CONFIG[k].rst;
-        Serial.printf("  R%d: ID %d, CS %d, RST %d\n", k, radioId(k), TAG_RADIO_CONFIG[k].cs, TAG_RADIO_CONFIG[k].rst);
+        Serial.printf("  R%d: ID %d, CS %d, RST %d\n", k, radioId(k), VEST_RADIOS[k].cs, VEST_RADIOS[k].rst);
     }
 
-    for (int k = 0; k < NUM_LOCAL_RADIOS; k++)
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        radioHealth[k].online = bringUpRadio(k, 3);
-        if (!radioHealth[k].online) markOffline(k, "bring-up failed at boot");
+        health[k].online = bringUpRadio(k, 3);
+        if (!health[k].online) markOffline(k, "bring-up failed at boot");
     }
 
     active = -1;
@@ -261,15 +249,15 @@ void setup()
 void loop()
 {
     printStatsIfDue();
-    if (stage == SEND_POLL) serviceOfflineRadios();
+    if (state == VestState::SEND_POLL) serviceOfflineRadios();
     if (active < 0) { delay(10); return; }
 
-    TagRadioHealth &h = radioHealth[active];
-    AnchorData     &r = tagRadios[active];
+    RadioHealth &h = health[active];
+    RangeResult    &r = ranges[active];
 
-    switch (stage)
+    switch (state)
     {
-    case SEND_POLL:
+    case VestState::SEND_POLL:
     {
         h.attempts++;
         if (!DWM3000.checkSPI())   // DEV_ID read: catches an unplugged radio or a bus fault
@@ -281,7 +269,7 @@ void loop()
         DWM3000.forceTRXOff();
         DWM3000.clearSystemStatus();
         DWM3000.setSenderID(radioId(active));
-        DWM3000.setDestinationID(ANCHOR_ID);
+        DWM3000.setDestinationID(BEACON_ID);
         if (!DWM3000.ds_sendFrame(FRAME_POLL))
         {
             h.tx_failures++;
@@ -289,24 +277,24 @@ void loop()
             break;
         }
         r.tx             = DWM3000.readTXTimestamp();   // T1
-        stage            = WAIT_RESPONSE;
-        stage_started_at = millis();
+        state            = VestState::WAIT_RESPONSE;
+        state_started_at = millis();
         break;
     }
 
-    case WAIT_RESPONSE:
-    case WAIT_REPORT:
+    case VestState::WAIT_RESPONSE:
+    case VestState::WAIT_REPORT:
     {
-        int expected_frame = (stage == WAIT_RESPONSE) ? FRAME_RESPONSE : FRAME_REPORT;
+        int expected_frame = (state == VestState::WAIT_RESPONSE) ? FRAME_RESPONSE : FRAME_REPORT;
         int rx = DWM3000.receivedFrameSucc();
 
         if (rx == 0)
         {
-            if (millis() - stage_started_at > RESPONSE_TIMEOUT_MS)
+            if (millis() - state_started_at > RESPONSE_TIMEOUT_MS)
             {
                 h.timeouts++;
-                exchangeFailed(stage == WAIT_RESPONSE ? "timeout waiting for Response"
-                                                      : "timeout waiting for Report");
+                exchangeFailed(state == VestState::WAIT_RESPONSE ? "timeout waiting for Response"
+                                                                 : "timeout waiting for Report");
             }
             break;
         }
@@ -321,20 +309,20 @@ void loop()
         bool error_frame = DWM3000.ds_isErrorFrame();
         int  sender      = DWM3000.getSenderID();
         int  destination = DWM3000.getDestinationID();
-        int  frame_stage = DWM3000.ds_getStage();
-        if (error_frame || sender != ANCHOR_ID || destination != radioId(active) || frame_stage != expected_frame)
+        int  frame_type  = DWM3000.ds_getStage();
+        if (error_frame || sender != BEACON_ID || destination != radioId(active) || frame_type != expected_frame)
         {
             h.ignored++;
 #if VERBOSE_EXCHANGE
-            Serial.printf("[RX] R%d ignored: sender=%d dest=%d stage=%d error=%d\n",
-                          active, sender, destination, frame_stage, error_frame);
+            Serial.printf("[RX] R%d ignored: sender=%d dest=%d type=%d error=%d\n",
+                          active, sender, destination, frame_type, error_frame);
 #endif
             DWM3000.clearSystemStatus();
             DWM3000.standardRX();
             break;
         }
 
-        if (stage == WAIT_RESPONSE)
+        if (state == VestState::WAIT_RESPONSE)
         {
             // ── timing-critical: no Serial output between T4 and T5 ──
             r.rx = DWM3000.readRXTimestamp();             // T4
@@ -348,8 +336,8 @@ void loop()
             r.t_roundA = r.rx - r.tx;                     // T4 - T1
             r.tx       = DWM3000.readTXTimestamp();       // T5
             r.t_replyA = r.tx - r.rx;                     // T5 - T4
-            stage            = WAIT_REPORT;
-            stage_started_at = millis();
+            state            = VestState::WAIT_REPORT;
+            state_started_at = millis();
         }
         else
         {

@@ -1,61 +1,47 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// TAG SPI-bus self-test (PlatformIO env "tag_bustest"). Runs on the tag ESP32 with
-// the same radio table as src/Tag/main.cpp. Sends NO ranging traffic; it only
-// checks that every DWM3000 on the shared SPI bus answers correctly:
+// VEST SPI-bus self-test (PlatformIO env "vest_bustest"). Flash it to the vest ESP32;
+// it uses the same radio table as the vest firmware (include/vest_radios.h). It sends
+// NO ranging traffic to the beacon; it checks that every DWM3000 on the shared SPI bus
+// answers correctly and that each one can send and receive:
 //   A. alternating DEV_ID reads (expect 0xDECA0302 every time)
 //   B. per-radio register echo: write a different TX_ANTD value to each radio,
-//      then read both back alternately (catches cross-talk / MISO contention)
+//      then read them back alternately (catches cross-talk / MISO contention)
 //   C. A+B repeated at 250 kHz, 1 MHz (firmware default) and 4 MHz SPI clocks
-//   D. reset isolation: hard-resetting one radio must not wipe the other
+//   D. reset isolation: hard-resetting one radio must not wipe the others
 //   E. soft-reset check: does softReset() discard the configuration?
 //   F. RX listen: each radio alone in RX for 3 s, counting good frames and errors
-// Then repeats A+B every 5 s so wiring can be wiggled while watching the log.
+//   G. radio-to-radio loopback on the vest (needs no beacon)
+//   H. dump of the RF configuration registers of every radio
+//   I. DEV_ID reads while the radio's own receiver is on (power / ground check)
+// Then repeats I and F every ~2 s so wiring can be wiggled while watching the log.
 // ─────────────────────────────────────────────────────────────────────────────
 #include <SPI.h>
 
 #include "DWM3000.h"
+#include "vest_radios.h"
 
-struct BusTestRadio { uint8_t cs, rst; };
-static const BusTestRadio RADIOS[] = {
-    { 4, 27 },   // radio 0
-    { 5, 26 },   // radio 1
-};
-constexpr int N = sizeof(RADIOS) / sizeof(RADIOS[0]);
-static const uint16_t ECHO_PATTERN[] = { 0x1234, 0x5678, 0x2BCD, 0x4321 };
+constexpr int N = NUM_VEST_RADIOS;
+static const uint16_t ECHO_PATTERN[] = { 0x1234, 0x5678, 0x2BCD, 0x4321, 0x1A2B, 0x3C4D, 0x5E6F, 0x7081 };
+static_assert(N <= (int)(sizeof(ECHO_PATTERN) / sizeof(ECHO_PATTERN[0])), "one echo pattern per radio");
 
+// Points the all-static driver at radio k; all other radios stay deselected.
 static void sel(int k)
 {
-    for (int i = 0; i < N; i++) digitalWrite(RADIOS[i].cs, HIGH);
-    DWM3000.chipSelectPin = RADIOS[k].cs;
-    DWM3000.resetPin      = RADIOS[k].rst;
+    for (int i = 0; i < N; i++) digitalWrite(VEST_RADIOS[i].cs, HIGH);
+    DWM3000.chipSelectPin = VEST_RADIOS[k].cs;
+    DWM3000.resetPin      = VEST_RADIOS[k].rst;
 }
 
 static bool devIdOk(uint32_t v) { return v == 0xDECA0302 || v == 0xDECA0312; }
 
-static bool waitIdle()
-{
-    for (int i = 0; i < 20; i++) { if (DWM3000.checkForIDLE()) return true; delay(50); }
-    return false;
-}
-
+// Same full bring-up as the vest firmware (hard reset -> soft reset -> init() -> settings).
 static bool bringUp(int k)
 {
     sel(k);
-    DWM3000.hardReset();
-    uint32_t id = DWM3000.read(0x00, 0x00);
-    if (!devIdOk(id)) { Serial.printf("  R%d bring-up: DEV_ID 0x%08lX WRONG\n", k, (unsigned long)id); return false; }
-    if (!waitIdle()) { Serial.printf("  R%d bring-up: no IDLE\n", k); return false; }
-    DWM3000.softReset();
-    delay(200);
-    if (!waitIdle()) { Serial.printf("  R%d bring-up: no IDLE after soft reset\n", k); return false; }
-    bool ok = DWM3000.init();
-    DWM3000.setupGPIO();
-    DWM3000.setTXAntennaDelay(16350);
-    DWM3000.configureAsTX();
-    DWM3000.clearSystemStatus();
-    DWM3000.forceTRXOff();
-    Serial.printf("  R%d bring-up: %s\n", k, ok ? "OK" : "init() FAILED");
-    return ok;
+    const char *failed_step = DWM3000.bringUp(VEST_RADIO_ID_BASE + k, VEST_RADIOS[k].tx_antenna_delay);
+    if (failed_step) Serial.printf("  R%d bring-up FAILED at: %s\n", k, failed_step);
+    else             Serial.printf("  R%d bring-up: OK\n", k);
+    return failed_step == nullptr;
 }
 
 static void testDevId(const char *label, int rounds)
@@ -175,8 +161,8 @@ static void testRxListen(int k, unsigned long ms)
                   samples ? " first frames (length, bytes 0-3):" : "", first_frames);
 }
 
-// G. Radio-to-radio loopback on the tag itself: radio `tx` sends a test frame
-// (sender 0xA0+tx, dest 0xB0+rx, stage 5) while radio `rx` listens. Needs no anchor.
+// G. Radio-to-radio loopback on the vest itself: radio `tx` sends a test frame
+// (sender 0xA0+tx, dest 0xB0+rx, frame type 5) while radio `rx` listens. Needs no beacon.
 static void testLoopback(int tx, int rx, int frames)
 {
     int tx_ok = 0, good = 0, wrong = 0, errors = 0, nothing = 0;
@@ -264,14 +250,14 @@ void setup()
     Serial.begin(115200);
     for (int k = 0; k < N; k++)
     {
-        pinMode(RADIOS[k].cs, OUTPUT);
-        digitalWrite(RADIOS[k].cs, HIGH);
-        pinMode(RADIOS[k].rst, INPUT);
+        pinMode(VEST_RADIOS[k].cs, OUTPUT);
+        digitalWrite(VEST_RADIOS[k].cs, HIGH);
+        pinMode(VEST_RADIOS[k].rst, INPUT);
     }
     SPI.begin();
     delay(100);
-    Serial.println("\n> TAG SPI BUS TEST <");
-    for (int k = 0; k < N; k++) Serial.printf("  R%d: CS %d, RST %d\n", k, RADIOS[k].cs, RADIOS[k].rst);
+    Serial.println("\n> VEST SPI BUS TEST <");
+    for (int k = 0; k < N; k++) Serial.printf("  R%d: CS %d, RST %d\n", k, VEST_RADIOS[k].cs, VEST_RADIOS[k].rst);
 
     for (int k = 0; k < N; k++) bringUp(k);
     for (int k = 0; k < N; k++) dumpConfig(k, "after init");
@@ -295,7 +281,7 @@ void setup()
     for (int tx = 0; tx < N; tx++)
         for (int rx = 0; rx < N; rx++)
             if (tx != rx) testLoopback(tx, rx, 50);
-    Serial.println("[INFO] Bus test finished; repeating F (RX listen) every 5 s.");
+    Serial.println("[INFO] Bus test finished; repeating I and F every ~2 s.");
 }
 
 void loop()

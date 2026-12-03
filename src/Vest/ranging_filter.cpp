@@ -1,10 +1,11 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// ranging_filter.cpp — median filter for each vest radio's distance (see ranging_filter.h).
+// ─────────────────────────────────────────────────────────────────────────────
 #include "ranging_filter.h"
 
-// ─── Anchor Helper Function Implementations ───────────────────────────────────
-
-bool isValidDistance(float distance)
+bool isValidDistance(float distance_cm)
 {
-    return (distance >= MIN_DISTANCE && distance <= MAX_DISTANCE);
+    return (distance_cm >= MIN_DISTANCE && distance_cm <= MAX_DISTANCE);
 }
 
 float calculateMedian(float arr[], int size)
@@ -24,7 +25,7 @@ float calculateMedian(float arr[], int size)
 // Median of the last FILTER_SIZE samples, ignoring out-of-range ones.
 // Only filled slots are used: before the buffer is full the unused slots hold 0, which
 // isValidDistance() accepts, so counting them pulled the median toward 0 at start-up.
-void updateFilteredDistance(AnchorData &data)
+void updateFilteredDistance(RangeResult &data)
 {
     data.distance_history[data.history_index] = data.distance;
     data.history_index = (data.history_index + 1) % FILTER_SIZE;
