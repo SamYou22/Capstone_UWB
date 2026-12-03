@@ -23,7 +23,8 @@ struct AnchorData
 
     float distance                       = 0;
     float distance_history[FILTER_SIZE]  = {0};
-    int   history_index                  = 0;
+    int   history_index                  = 0;   // next slot to overwrite
+    int   history_count                  = 0;   // slots filled so far (0..FILTER_SIZE)
     float filtered_distance              = 0;
 
     float signal_strength    = 0;
