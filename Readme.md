@@ -296,5 +296,6 @@ not set by this firmware (chip default); per-radio TX calibration absorbs it.
   exchange takes about 8 ms, so this only matters if long delays are added inside it.
 - Trilateration, Wi-Fi and the arm display are not in this firmware yet; the vest prints
   distances on serial only.
-- The 3-radio configuration has not been tested on hardware (only one table line is needed;
-  R2's pins are not confirmed).
+- Three radios: adding a third table line was tested by listing R1's pins twice (the vest
+  rotated R0, R1, R2 and the beacon answered IDs 10, 11 and 12 at ~100 %). A third physical
+  radio has not been wired yet, and its pins are not confirmed.
