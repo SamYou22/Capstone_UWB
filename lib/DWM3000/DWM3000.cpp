@@ -1,3 +1,7 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// DWM3000.cpp — implementation of the DWM3000 driver; see DWM3000.h for what each call
+// does, its registers, units and preconditions.
+// ─────────────────────────────────────────────────────────────────────────────
 #include "DWM3000.h"
 
 #include <SPI.h>
@@ -281,13 +285,13 @@ void DWM3000Class::setupGPIO()
 
 // ── Double-Sided Ranging ──────────────────────────────────────────────────────
 
-bool DWM3000Class::sendRangingFrame(int stage)
+bool DWM3000Class::sendRangingFrame(int frame_type)
 {
     clearSystemStatus();
     setMode(1);
     write(0x14, 0x01, sender      & 0xFF);
     write(0x14, 0x02, destination & 0xFF);
-    write(0x14, 0x03, stage & 0x7);
+    write(0x14, 0x03, frame_type & 0x7);
     setFrameLength(4);
     startTxThenRx();
 
@@ -303,14 +307,14 @@ bool DWM3000Class::sendRangingFrame(int stage)
     }
 
     uint32_t status = read(GEN_CFG_AES_LOW_REG, 0x44);
-    Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, stage=%d\n",
-                  (unsigned long)status, sender, destination, stage);
+    Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, frame_type=%d\n",
+                  (unsigned long)status, sender, destination, frame_type);
     clearSystemStatus();
     startRx();
     return false;
 }
 
-// Report frame (stage 4): [mode, sender, dest, 4, t_roundB (4 bytes LE), t_replyB (4 bytes LE)].
+// Report frame (type 4): [mode, sender, dest, 4, t_roundB (4 bytes LE), t_replyB (4 bytes LE)].
 // Both times in DW device time units (~15.65 ps). Starts TX and returns at once; the caller
 // waits for TXFRS (sentFrameSucc()).
 void DWM3000Class::sendReport(int t_roundB, int t_replyB)
