@@ -22,7 +22,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 #include <SPI.h>
 
-#include "tag.h"
+#include "DWM3000.h"
+#include "ranging_filter.h"
 #include "uwb_config.h"
 
 // ─── Radio table: ONE LINE PER DWM3000 WIRED TO THIS ESP32 ───────────────────
@@ -86,57 +87,21 @@ static void selectRadio(int k)
     DWM3000.resetPin      = TAG_RADIO_CONFIG[k].rst;
 }
 
-static bool waitForIdle()
-{
-    for (int i = 0; i < 20; i++)   // up to ~1 s
-    {
-        if (DWM3000.checkForIDLE()) return true;
-        delay(50);
-    }
-    return false;
-}
-
-static bool bringUpFailed(int k, const char *step)
-{
-    Serial.printf("[BRINGUP] R%d FAILED at: %s (CS %d, RST %d)\n",
-                  k, step, TAG_RADIO_CONFIG[k].cs, TAG_RADIO_CONFIG[k].rst);
-    return false;
-}
-
-// Full bring-up of radio k, in the order proven by the 1:1 setup:
-// hard reset -> DEV_ID -> IDLE -> soft reset -> IDLE -> init() -> per-radio settings.
-// Any reset wipes the chip's configuration, so init() ALWAYS follows a reset.
-// Leaves the radio idle (TRXOFF). Never blocks forever.
-static bool bringUpRadio(int k, int spi_attempts)
+// Full bring-up of radio k (DWM3000Class::bringUp: hard reset -> DEV_ID -> soft reset
+// -> init() -> per-radio settings). Any reset wipes the chip's configuration, so init()
+// ALWAYS follows a reset. Leaves the radio idle (TRXOFF). Never blocks forever.
+static bool bringUpRadio(int k, int dev_id_attempts)
 {
     const TagRadioConfig &cfg = TAG_RADIO_CONFIG[k];
     Serial.printf("[BRINGUP] R%d (ID %d, CS %d, RST %d)\n", k, radioId(k), cfg.cs, cfg.rst);
     selectRadio(k);
 
-    bool dev_id_ok = false;
-    for (int attempt = 1; attempt <= spi_attempts && !dev_id_ok; attempt++)
+    const char *failed_step = DWM3000.bringUp(radioId(k), cfg.tx_antenna_delay, dev_id_attempts);
+    if (failed_step)
     {
-        DWM3000.hardReset();   // RSTn low 10 ms, release, wait 200 ms
-        uint32_t dev_id = DWM3000.read(GEN_CFG_AES_LOW_REG, NO_OFFSET);
-        dev_id_ok = (dev_id == 0xDECA0302 || dev_id == 0xDECA0312);
-        Serial.printf("[BRINGUP] R%d DEV_ID 0x%08lX %s (attempt %d/%d)\n",
-                      k, (unsigned long)dev_id, dev_id_ok ? "OK" : "WRONG", attempt, spi_attempts);
+        Serial.printf("[BRINGUP] R%d FAILED at: %s (CS %d, RST %d)\n", k, failed_step, cfg.cs, cfg.rst);
+        return false;
     }
-    if (!dev_id_ok)            return bringUpFailed(k, "DEV_ID (wiring, CS, power?)");
-    if (!waitForIdle())        return bringUpFailed(k, "IDLE after hard reset");
-
-    DWM3000.softReset();
-    delay(200);
-    if (!waitForIdle())        return bringUpFailed(k, "IDLE after soft reset");
-    if (!DWM3000.init())       return bringUpFailed(k, "init() (IDLE / PLL lock / PGF calibration)");
-
-    DWM3000.setupGPIO();
-    DWM3000.setTXAntennaDelay(cfg.tx_antenna_delay);
-    DWM3000.setSenderID(radioId(k));
-    DWM3000.configureAsTX();
-    DWM3000.clearSystemStatus();
-    DWM3000.forceTRXOff();     // park it until its turn
-
     Serial.printf("[BRINGUP] R%d ready (TX antenna delay %d)\n", k, DWM3000.getTXAntennaDelay());
     return true;
 }

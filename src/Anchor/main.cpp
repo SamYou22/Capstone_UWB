@@ -16,10 +16,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 #include <SPI.h>
 
-#include "anchor.h"
+#include "DWM3000.h"
 #include "uwb_config.h"
 
 // ─── Configuration ───────────────────────────────────────────────────────────
+constexpr uint8_t       ANCHOR_CS_PIN           = 4;      // DWM3000 chip select (SPI: SCK 18, MISO 19, MOSI 23)
+constexpr uint8_t       ANCHOR_RST_PIN          = 27;     // DWM3000 RSTn
 constexpr int           ANCHOR_TX_ANTENNA_DELAY = 16350;  // DW time units; uncalibrated default
 constexpr unsigned long FINAL_TIMEOUT_MS        = 100;    // give up on a session if no Final arrives
 constexpr unsigned long RX_REARM_IDLE_MS        = 2000;   // no RX activity for this long -> re-arm receiver
@@ -84,6 +86,21 @@ static void printStatsIfDue()
                   (unsigned long)ignored_frames, (unsigned long)tx_failures, (unsigned long)reinits);
 }
 
+// Full bring-up (hard reset -> soft reset -> init() -> settings), then receiver on.
+// Used at boot and for recovery: a reset alone would leave the chip unconfigured.
+static bool bringUpAnchorRadio()
+{
+    const char *failed_step = DWM3000.bringUp(ANCHOR_ID, ANCHOR_TX_ANTENNA_DELAY, 3);
+    if (failed_step)
+    {
+        Serial.printf("[ERROR] Radio bring-up failed at: %s\n", failed_step);
+        return false;
+    }
+    DWM3000.standardRX();
+    Serial.println("[INFO] Radio bring-up complete.");
+    return true;
+}
+
 // Waits (bounded) for the frame started by ds_sendRTInfo() to leave the antenna.
 static bool waitForTxDone()
 {
@@ -101,12 +118,12 @@ void setup()
 {
     Serial.setTxBufferSize(2048);   // printing never blocks the ranging loop
     Serial.begin(115200);
-    DWM3000.begin();                // CS pin high, SPI.begin()
+    DWM3000.begin(ANCHOR_CS_PIN, ANCHOR_RST_PIN);   // CS high, RSTn released, SPI.begin()
 
     Serial.printf("> ANCHOR %d - DS-TWR responder for tag radio IDs %d..%d <\n",
                   ANCHOR_ID, TAG_RADIO_ID_BASE, TAG_RADIO_ID_BASE + MAX_TAG_RADIOS - 1);
 
-    while (!resetRadio(ANCHOR_ID, ANCHOR_TX_ANTENNA_DELAY))
+    while (!bringUpAnchorRadio())
     {
         Serial.println("[ERROR] Radio bring-up failed; retrying in 2 s");
         delay(2000);
@@ -131,7 +148,7 @@ void loop()
         {
             Serial.printf("[RECOVERY] No completed exchange for %lu ms; full radio re-init\n", REINIT_IDLE_MS);
             reinits++;
-            if (!resetRadio(ANCHOR_ID, ANCHOR_TX_ANTENNA_DELAY))
+            if (!bringUpAnchorRadio())
                 Serial.println("[ERROR] Re-init failed; will retry");
             last_success_ms = last_rx_activity_ms = millis();
             return;

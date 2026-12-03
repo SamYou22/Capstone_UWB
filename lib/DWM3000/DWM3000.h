@@ -2,11 +2,6 @@
 
 #include <Arduino.h>
 
-// ─── Ranging Configuration ────────────────────────────────────────────────────
-#define FILTER_SIZE      30
-#define MIN_DISTANCE     0
-#define MAX_DISTANCE     1000.0
-
 // ─── UWB Constants ───────────────────────────────────────────────────────────
 #define LEN_RX_CAL_CONF        4
 #define LEN_TX_FCTRL_CONF      6
@@ -96,29 +91,6 @@
 #define NO_OFFSET 0x0
 #define DEBUG_OUTPUT  0
 
-// ─── Anchor Data Structure ────────────────────────────────────────────────────
-
-struct AnchorData
-{
-    int anchor_id;
-
-    int        t_roundA      = 0;
-    int        t_replyA      = 0;
-    long long  rx            = 0;
-    long long  tx            = 0;
-    int        clock_offset  = 0;
-    int        cs            = 0;
-    int        reset_pin     = 0;
-
-    float distance                       = 0;
-    float distance_history[FILTER_SIZE]  = {0};
-    int   history_index                  = 0;
-    float filtered_distance              = 0;
-
-    float signal_strength    = 0;
-    float fp_signal_strength = 0;
-};
-
 // ─── DWM3000 Class ────────────────────────────────────────────────────────────
 
 class DWM3000Class
@@ -129,6 +101,12 @@ public:
     static void begin();
     static void begin(uint8_t cs, uint8_t resetPin);
     static bool init();            // full configuration; false if DEV_ID/IDLE/PLL/PGF fails
+    // Full bring-up of the selected radio: hard reset -> DEV_ID -> IDLE -> soft reset -> IDLE
+    // -> init() -> GPIO, TX antenna delay, sender ID, TX RF settings, status clear.
+    // Returns nullptr on success, otherwise the name of the step that failed. Leaves TX/RX off.
+    static const char *bringUp(int sender_id, int tx_antenna_delay, int dev_id_attempts = 1);
+    static bool     waitForIdle(int max_tries = 20, int step_ms = 50);
+    static uint32_t readDevID();
     static bool writeSysConfig();  // false if the PLL does not lock or PGF calibration fails
     static void configureAsTX();
     static void setupGPIO();
@@ -235,9 +213,3 @@ private:
 };
 
 extern DWM3000Class DWM3000;
-
-// ─── Anchor Helper Functions ──────────────────────────────────────────────────
-
-bool  isValidDistance(float distance);
-float calculateMedian(float arr[], int size);
-void  updateFilteredDistance(AnchorData &data);

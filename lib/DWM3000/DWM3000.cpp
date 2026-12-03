@@ -1,4 +1,4 @@
-#include "tag.h"
+#include "DWM3000.h"
 
 #include <SPI.h>
 #include <math.h>
@@ -46,10 +46,9 @@ void DWM3000Class::begin(uint8_t cs, uint8_t resetPin)
 
     delay(5);
     pinMode(chipSelectPin, OUTPUT);
-    pinMode(resetPin, OUTPUT);
-    digitalWrite(chipSelectPin, HIGH);
-    digitalWrite(resetPin, HIGH);
-    SPI.begin();
+    digitalWrite(chipSelectPin, HIGH);   // deselected
+    pinMode(resetPin, INPUT);            // RSTn released: only ever pulled low, never driven high
+    SPI.begin();                         // VSPI defaults SCK 18 / MISO 19 / MOSI 23, 1 MHz; no-op if already begun
     delay(5);
     spiSelect(chipSelectPin);
     Serial.println("[INFO] SPI ready");
@@ -65,6 +64,50 @@ static bool waitForIdleBounded(const char *stage_name)
         delay(100);
     }
     return false;
+}
+
+bool DWM3000Class::waitForIdle(int max_tries, int step_ms)
+{
+    for (int i = 0; i < max_tries; i++)
+    {
+        if (checkForIDLE()) return true;
+        delay(step_ms);
+    }
+    return false;
+}
+
+uint32_t DWM3000Class::readDevID()
+{
+    return read(GEN_CFG_AES_LOW_REG, NO_OFFSET);
+}
+
+const char *DWM3000Class::bringUp(int sender_id, int tx_antenna_delay, int dev_id_attempts)
+{
+    bool dev_id_ok = false;
+    for (int attempt = 1; attempt <= dev_id_attempts && !dev_id_ok; attempt++)
+    {
+        hardReset();   // RSTn low 10 ms, release, wait 200 ms
+        uint32_t dev_id = readDevID();
+        dev_id_ok = (dev_id == 0xDECA0302 || dev_id == 0xDECA0312);
+        Serial.printf("[BRINGUP] DEV_ID 0x%08lX %s (attempt %d/%d)\n",
+                      (unsigned long)dev_id, dev_id_ok ? "OK" : "WRONG", attempt, dev_id_attempts);
+    }
+    if (!dev_id_ok)    return "DEV_ID (wiring, CS, power?)";
+    if (!waitForIdle()) return "IDLE after hard reset";
+
+    softReset();
+    delay(200);
+    if (!waitForIdle()) return "IDLE after soft reset";
+    if (!init())        return "init() (IDLE / PLL lock / PGF calibration)";
+
+    // A reset returns every register to its default, so these always follow init().
+    setupGPIO();
+    setTXAntennaDelay(tx_antenna_delay);
+    setSenderID(sender_id);
+    configureAsTX();
+    clearSystemStatus();
+    forceTRXOff();
+    return nullptr;
 }
 
 bool DWM3000Class::init()
@@ -776,42 +819,4 @@ int DWM3000Class::checkForDevID()
         return 0;
     }
     return 1;
-}
-
-// ─── Anchor Helper Function Implementations ───────────────────────────────────
-
-bool isValidDistance(float distance)
-{
-    return (distance >= MIN_DISTANCE && distance <= MAX_DISTANCE);
-}
-
-float calculateMedian(float arr[], int size)
-{
-    float temp[size];
-    for (int i = 0; i < size; i++) temp[i] = arr[i];
-
-    for (int i = 0; i < size - 1; i++)
-        for (int j = i + 1; j < size; j++)
-            if (temp[j] < temp[i]) { float t = temp[i]; temp[i] = temp[j]; temp[j] = t; }
-
-    return (size % 2 == 0)
-        ? (temp[size / 2 - 1] + temp[size / 2]) / 2.0f
-        : temp[size / 2];
-}
-
-void updateFilteredDistance(AnchorData &data)
-{
-    data.distance_history[data.history_index] = data.distance;
-    data.history_index = (data.history_index + 1) % FILTER_SIZE;
-
-    float valid_distances[FILTER_SIZE];
-    int valid_count = 0;
-
-    for (int i = 0; i < FILTER_SIZE; i++)
-        if (isValidDistance(data.distance_history[i]))
-            valid_distances[valid_count++] = data.distance_history[i];
-
-    data.filtered_distance = valid_count > 0
-        ? calculateMedian(valid_distances, valid_count)
-        : 0;
 }
