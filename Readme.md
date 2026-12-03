@@ -19,7 +19,7 @@ The written reports and the code used opposite words. The code now uses **vest**
 
 | Unit | This code | Reports / slides | Older code | Hardware | DS-TWR role |
 |---|---|---|---|---|---|
-| Operator's vest: 1 ESP32 + 2 (later 3) DWM3000 | **vest**, env `vest`, `src/Vest` | "anchor unit"; each radio is an "anchor" | `tag`, `src/Tag`, `AnchorData anchors[]` | ESP32 DevKit V1 + DWM3000EVB × N | **Initiator** (sends Poll and Final) |
+| Operator's vest: 1 ESP32 + 3 DWM3000 | **vest**, env `vest`, `src/Vest` | "anchor unit"; each radio is an "anchor" | `tag`, `src/Tag`, `AnchorData anchors[]` | ESP32 DevKit V1 + DWM3000EVB × N | **Initiator** (sends Poll and Final) |
 | Tracked person: 1 ESP32 + 1 DWM3000 | **beacon**, env `beacon`, `src/Beacon` | "tag" / "beacon" | `anchor`, `src/Anchor` | ESP32 DevKit V1 + DWM3000EVB | **Responder** (sends Response and Report) |
 
 Inside the vest firmware, **R0, R1, …** are the vest's own radios (index *k* in the radio table).
@@ -29,7 +29,7 @@ VEST (operator), env "vest"                          BEACON (tracked person), en
 ESP32 ── shared SPI (SCK 18, MISO 19, MOSI 23)       ESP32 ── DWM3000  CS 4, RST 27, ID 1
   ├─ R0  DWM3000  CS 4  RST 27  ID 10  ─┐
   ├─ R1  DWM3000  CS 5  RST 26  ID 11  ─┼─ DS-TWR, one vest radio at a time ─►
-  └─ R2  (planned)                     ─┘
+  └─ R2  DWM3000  CS 15 RST 25  ID 12  ─┘
 ```
 
 ---
@@ -70,15 +70,21 @@ Add one line to the radio table in **`include/vest_radios.h`**:
 
 ```cpp
 static const VestRadioConfig VEST_RADIOS[] = {
-    { 4, 27, 16350 },      // R0 -> over-the-air ID 10
-    { 5, 26, 16350 },      // R1 -> over-the-air ID 11
-    { 15, 25, 16350 },     // R2 -> over-the-air ID 12   (CS, RST, TX antenna delay)
+//    CS  RST  TX ant.   x_in   y_in
+    {  4, 27, 16350,    0.0f,  0.0f },   // R0 -> over-the-air ID 10
+    {  5, 26, 16350,   12.0f,  0.0f },   // R1 -> over-the-air ID 11
+    { 15, 25, 16350,    6.0f, 10.0f },   // R2 -> over-the-air ID 12
 };
 ```
 
 The vest and the bus test both read this table. The radio count, the radio's ID (10 + k),
 bring-up, switching and output all follow from it. The beacon already answers IDs 10 to 17
 (`MAX_VEST_RADIOS` = 8 in `include/uwb_config.h`).
+
+`x_in`, `y_in` are the radio's antenna position in inches, used for trilateration (§4).
+The values above are a **placeholder** triangle. Measure every radio from one common origin,
+in the plane the radios lie in (the vest front, or the table top for a bench test), enter the
+values, and set `RADIO_POSITIONS_ARE_PLACEHOLDERS` to `false` in the same file.
 
 ---
 
@@ -149,7 +155,8 @@ Beacon: Rb = t_roundB = T6 − T3      Db = t_replyB = T3 − T2
   **between** exchanges: after every exchange, successful or failed.
 - Nothing is printed between T2 and T3 (beacon) or between T4 and T5 (vest). Printing there
   stretches the reply time and adds clock-drift error.
-- One exchange takes about 8 ms, so with two radios each one measures about 60 times a second.
+- One exchange takes about 8 ms, so each radio measures about 36 times a second with three
+  radios (about 60 with two).
 
 ### Distance
 
@@ -160,9 +167,30 @@ ToF = [ (Ra − Db) + (Rb − Da) − (Da − Db)·(1 − c) ] / 4      c = 1 ±
 distance_cm = ToF × 15.65 ps × speed of light
 ```
 
-The vest prints a **30-sample median** per radio plus the latest raw reading. Qorvo's reference
-uses the asymmetric form `(Ra·Rb − Da·Db) / (Ra + Rb + Da + Db)`; switching to it may
-improve accuracy.
+The vest keeps a **30-sample median** per radio (under 1 s of data with three radios) and
+prints it. Qorvo's reference uses the asymmetric form `(Ra·Rb − Da·Db) / (Ra + Rb + Da + Db)`;
+switching to it may improve accuracy.
+
+### Trilateration (beacon location)
+
+Every 250 ms the vest turns the radios' median distances into the beacon's position
+(`src/Vest/trilateration.*`). It uses every radio that is online and has a valid distance
+less than 1 s old; it needs at least 3, and their positions must not lie in one line.
+
+- **Frame:** the same x, y axes and inches as the positions in `include/vest_radios.h`.
+  `x`, `y` is the beacon projected onto the radios' plane; `z` is how far the beacon is from
+  that plane. Radios in one plane cannot tell front from back, so `z` is always ≥ 0.
+- **Method:** subtracting radio 0's sphere equation from the others gives a linear system in
+  x, y that is exact for the projection whatever `z` is (least squares with more than 3
+  radios). Then `z² = mean(distance² − in-plane distance²)`, clamped at 0 (on a bench with
+  everything on one table, `z` is about 0).
+- **`fit error`:** RMS difference between each radio's distance to the computed point and its
+  measured distance. It grows when the distances disagree (calibration offsets, multipath).
+- **Accuracy:** with radios a baseline *B* apart and the beacon *D* away, one radio's range
+  error moves `x`/`y` by about error × *D* / *B*. For example, hips 14 in apart and the beacon
+  10 m away amplify 1 in of range error to about 28 in. Per-radio calibration (§7) matters
+  far more for the location than for the distances.
+- A self-test with known answers runs at boot (`[TRILAT] self-test passed`).
 
 ### Timeouts and recovery
 
@@ -193,10 +221,13 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 
 | Line | Meaning | Action |
 |---|---|---|
-| `> VEST - 2 DWM3000 radios, DS-TWR with beacon ID 1 <` then `R0: ID 10, CS 4, RST 27` … | Boot banner and radio table | Check that the pins match your wiring |
+| `> VEST - 3 DWM3000 radios, DS-TWR with beacon ID 1 <` then `R0: ID 10, CS 4, RST 27, position x 0.00 in, y 0.00 in` … | Boot banner and radio table | Check that the pins and positions match your hardware |
+| `[TRILAT] WARNING: radio positions are placeholders …` | `RADIO_POSITIONS_ARE_PLACEHOLDERS` is `true` | Measure the radio positions (§2, Adding a radio) |
+| `[TRILAT] self-test passed …` / `[TRILAT] self-test FAILED: …` | The trilateration code solved known cases correctly / did not | FAILED: the trilateration code is broken; do not trust `Location` |
 | `[BRINGUP] Rk (ID 10+k, CS c, RST r)` | Bring-up of radio *k* starts | — |
 | `[BRINGUP] DEV_ID 0xDECA0302 OK (attempt n/3)` | SPI to the radio works | — |
 | `[BRINGUP] DEV_ID 0x… WRONG (attempt n/3)` | Bad SPI read | `0x00000000` / `0xFFFFFFFF`: radio not answering (power, CS wiring, pin number). Byte-shifted values such as `0xCA030002`: clock or ground glitches; run the bus test |
+| `[BRINGUP] RSTn (GPIO r) reads HIGH/LOW after release: …` | Printed after every DEV_ID attempt failed. A powered DW3000 holds RSTn high itself | HIGH: the radio has power; check its CS pin and the MISO/SCK/MOSI wires to it. LOW: no 3V3 or GND at the radio, or RSTn shorted low. A hint only: an unpowered, floating line can read either way |
 | `[INFO] PLL is now locked.` / `[INFO] PGF calibration complete.` | The radio's init() succeeded | — |
 | `[BRINGUP] Rk FAILED at: <step> (CS c, RST r)` | Bring-up stopped at that step | DEV_ID: wiring or power. IDLE: reset line or power. init(): PLL or PGF failed; check the supply |
 | `[BRINGUP] Rk ready (TX antenna delay 16350)` | Radio *k* is online | — |
@@ -209,7 +240,9 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 | `[OFFLINE] Rk: <reason>. Retrying every 5000 ms.` | Radio *k* taken out of rotation; the others keep ranging | Fix the radio; it comes back by itself |
 | `[ONLINE] Rk is back online` | A retry succeeded | — |
 | `[ERROR] No radio came up. Retrying offline radios periodically.` | Every radio failed bring-up | Check the shared SPI lines and the 3.3 V supply |
-| `Distances - R0: 40.12 in \| R1: 39.80 in  (R1 raw 40.31 in)` | One line per completed exchange: the median per radio, plus the raw value just measured | `INVALID`: no valid sample yet for that radio. `OFFLINE`: radio out of rotation |
+| `Distances - R0: 40.12 in \| R1: 39.80 in \| R2: 41.03 in` | Every 250 ms: the median distance of each radio | `OFFLINE`: radio out of rotation. `STALE`: no completed exchange in the last 1 s. `INVALID`: no valid sample yet. Only radios showing a number are used for the location |
+| `Location  - x: 6.10 in, y: 32.40 in, z: 3.20 in (fit error 0.80 in, 3 radios)` | Follows every `Distances` line: the beacon's position (§4, Trilateration). `[placeholder radio positions]` at the end means the positions are not measured yet | A large `fit error` means the distances disagree: calibrate (§7), check for multipath |
+| `Location  - unknown: need 3 radios with a distance (have 2)` / `radios are (nearly) in a line` | No location possible | Get a third radio ranging, or fix the positions in `include/vest_radios.h` |
 | `[STATS] R0 online  attempts … ok … (99.9%) timeout … tx_fail … rx_err … ignored … spi_err … bad_result … reinit …` | Per-radio counters since boot, every 5 s | Healthy: ok ≥ 95 %. High `rx_err`: RF or power. High `ignored`: another device on air, or a stale frame. `spi_err` > 0: bus or power fault. `bad_result` > 0: invalid timestamps (see `[FAIL]` above) |
 
 ### Beacon (115200 baud)
@@ -277,10 +310,11 @@ not set by this firmware (chip default); per-radio TX calibration absorbs it.
 |---|---|
 | `platformio.ini` | Envs `vest`, `beacon`, `vest_bustest` |
 | `include/uwb_config.h` | Over-the-air IDs and frame types shared by both firmwares |
-| `include/vest_radios.h` | The vest's radio table (CS, RST, antenna delay per radio) |
+| `include/vest_radios.h` | The vest's radio table (CS, RST, antenna delay and position per radio) |
 | `lib/DWM3000/` | Register-level DWM3000 driver, one copy for every firmware; each call documented in `DWM3000.h` |
 | `src/Vest/main.cpp` | Bring-up, switching, failure policy and output for the vest |
 | `src/Vest/ranging_filter.*` | Per-radio range result and 30-sample median filter |
+| `src/Vest/trilateration.*` | Beacon position from the radios' distances, and its boot self-test |
 | `src/Beacon/main.cpp` | Responder state machine and self-recovery |
 | `src/VestBusTest/main.cpp` | Bus self-test |
 | `py_script/serial_logger.py` | Saves a serial port to `py_script/serial_logs/` |
@@ -294,8 +328,12 @@ not set by this firmware (chip default); per-radio TX calibration absorbs it.
   constant offset per radio until §7 is done.
 - Timestamps are handled as int32, so any interval over about 33.6 ms would overflow. An
   exchange takes about 8 ms, so this only matters if long delays are added inside it.
-- Trilateration, Wi-Fi and the arm display are not in this firmware yet; the vest prints
-  distances on serial only.
-- Three radios: adding a third table line was tested by listing R1's pins twice (the vest
-  rotated R0, R1, R2 and the beacon answered IDs 10, 11 and 12 at ~100 %). A third physical
-  radio has not been wired yet, and its pins are not confirmed.
+- **Radio positions are placeholders** (a 12 × 10 in triangle), so the printed location is not
+  real until they are measured (§2, Adding a radio).
+- Wi-Fi and the arm display are not in this firmware yet; distances and the location go to
+  serial only.
+- R2 is wired to CS 15 / RST 25, but when first plugged in (2026-12-03) its DEV_ID read
+  `0x00000000` with RSTn high: probably powered, with CS or an SPI line not reaching it. The
+  location was verified end to end by temporarily pointing R2's table line at R1's pins
+  (IDs 10, 11 and 12 all ranged at ~100 % and the location matched a hand calculation).
+- `z` cannot tell which side of the radios' plane the beacon is on; it is reported as ≥ 0.
