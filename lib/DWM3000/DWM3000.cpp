@@ -1,21 +1,19 @@
-#include "anchor.h"
+// ─────────────────────────────────────────────────────────────────────────────
+// DWM3000.cpp — implementation of the DWM3000 driver; see DWM3000.h for what each call
+// does, its registers, units and preconditions.
+// ─────────────────────────────────────────────────────────────────────────────
+#include "DWM3000.h"
 
 #include <SPI.h>
 #include <math.h>
 
-// ─── Hardware Pins ────────────────────────────────────────────────────────────
-#define RST_PIN         27
-#define CHIP_SELECT_PIN  4
-
 // ─── Global State ─────────────────────────────────────────────────────────────
-static int ANTENNA_DELAY = 16350;
-static int led_status    = 0;
+static int ANTENNA_DELAY = 16350;   // re-applied by writeSysConfig() after a soft reset
 static int destination   = 0x0;
 static int sender        = 0x0;
-static int unsigned long last_time = 0;
 
 // Radio config: channel, preamble length, preamble code, PAC, datarate, PHR mode, PHR rate
-int DWM3000Class::config[] = {
+static int config[] = {
     CHANNEL_5,
     PREAMBLE_128,
     9,
@@ -25,53 +23,104 @@ int DWM3000Class::config[] = {
     PHR_RATE_850KB
 };
 
+// ─── DWM3000Class Definition ─────────────────────────────────────────────────
+uint8_t DWM3000Class::chipSelectPin = 4;
+uint8_t DWM3000Class::resetPin = 27;
 DWM3000Class DWM3000;
 
 // ── Chip Setup ────────────────────────────────────────────────────────────────
 
-void DWM3000Class::spiSelect(uint8_t cs)
-{
-    pinMode(cs, OUTPUT);
-    digitalWrite(cs, HIGH);
-    delay(5);
-}
-
 void DWM3000Class::begin()
 {
+    begin(chipSelectPin, resetPin);
+}
+
+void DWM3000Class::begin(uint8_t cs, uint8_t resetPin)
+{
+    DWM3000Class::chipSelectPin = cs;
+    DWM3000Class::resetPin = resetPin;
+
     delay(5);
-    pinMode(CHIP_SELECT_PIN, OUTPUT);
-    SPI.begin();
-    delay(5);
-    spiSelect(CHIP_SELECT_PIN);
+    pinMode(chipSelectPin, OUTPUT);
+    digitalWrite(chipSelectPin, HIGH);   // deselected
+    pinMode(resetPin, INPUT);            // RSTn released: only ever pulled low, never driven high
+    SPI.begin();                         // VSPI defaults SCK 18 / MISO 19 / MOSI 23, 1 MHz; no-op if already begun
+    delay(10);
     Serial.println("[INFO] SPI ready");
 }
 
-void DWM3000Class::init()
+// Polls the selected chip for IDLE, up to 20 x 100 ms. Never blocks forever.
+static bool waitForIdleBounded(const char *stage_name)
 {
-    Serial.println("\n+++ DecaWave DWM3000 Test +++\n");
+    for (int attempt = 0; attempt < 20; attempt++)
+    {
+        if (DWM3000Class::checkForIDLE()) return true;
+        Serial.printf("[WARNING] IDLE FAILED (%s)\n", stage_name);
+        delay(100);
+    }
+    return false;
+}
 
+bool DWM3000Class::waitForIdle(int max_tries, int step_ms)
+{
+    for (int i = 0; i < max_tries; i++)
+    {
+        if (checkForIDLE()) return true;
+        delay(step_ms);
+    }
+    return false;
+}
+
+uint32_t DWM3000Class::readDevID()
+{
+    return read(GEN_CFG_AES_LOW_REG, NO_OFFSET);
+}
+
+const char *DWM3000Class::bringUp(int sender_id, int tx_antenna_delay, int dev_id_attempts)
+{
+    bool dev_id_ok = false;
+    for (int attempt = 1; attempt <= dev_id_attempts && !dev_id_ok; attempt++)
+    {
+        hardReset();   // RSTn low 10 ms, release, wait 200 ms
+        uint32_t dev_id = readDevID();
+        dev_id_ok = (dev_id == 0xDECA0302 || dev_id == 0xDECA0312);
+        Serial.printf("[BRINGUP] DEV_ID 0x%08lX %s (attempt %d/%d)\n",
+                      (unsigned long)dev_id, dev_id_ok ? "OK" : "WRONG", attempt, dev_id_attempts);
+    }
+    if (!dev_id_ok)    return "DEV_ID (wiring, CS, power?)";
+    if (!waitForIdle()) return "IDLE after hard reset";
+
+    softReset();
+    delay(200);
+    if (!waitForIdle()) return "IDLE after soft reset";
+    if (!init())        return "init() (IDLE / PLL lock / PGF calibration)";
+
+    // A reset returns every register to its default, so these always follow init().
+    setupGPIO();
+    setTXAntennaDelay(tx_antenna_delay);
+    setSenderID(sender_id);
+    applyTxRfSettings();
+    clearSystemStatus();
+    forceTRXOff();
+    return nullptr;
+}
+
+bool DWM3000Class::init()
+{
     if (!checkForDevID())
     {
         Serial.println("[ERROR] Dev ID is wrong! Aborting!");
-        return;
+        return false;
     }
 
     setBitHigh(GEN_CFG_AES_LOW_REG, 0x10, 4);
 
-    while (!checkForIDLE())
-    {
-        Serial.println("[WARNING] IDLE FAILED (stage 1)");
-        delay(100);
-    }
+    if (!waitForIdleBounded("stage 1")) return false;
 
     softReset();
     delay(200);
 
-    while (!checkForIDLE())
-    {
-        Serial.println("[WARNING] IDLE FAILED (stage 2)");
-        delay(100);
-    }
+    if (!waitForIdleBounded("stage 2")) return false;
 
     uint32_t ldo_low   = readOTP(0x04);
     uint32_t ldo_high  = readOTP(0x05);
@@ -89,7 +138,7 @@ void DWM3000Class::init()
     write(FS_CTRL_REG, 0x14, xtrim_value);
     if (DEBUG_OUTPUT) { Serial.print("xtrim: "); Serial.println(xtrim_value); }
 
-    writeSysConfig();
+    bool config_ok = writeSysConfig();
     write(0x00, 0x3C, 0xFFFFFFFF);
     write(0x00, 0x40, 0xFFFF);
     write(0x0A, 0x00, 0x000900, 3);
@@ -104,7 +153,7 @@ void DWM3000Class::init()
     write(0x3, 0x4C, 0x0001CFB5);
     write(0x3, 0x50, 0x0001CFF5);
     write(0x3, 0x18, 0xE5E5);
-    read(0x4, 0x20);  // dummy read
+    read(0x4, 0x20);  // dummy read for side effect
     write(0x6, 0x0,  0x81101C);
     write(0x07, 0x34, 0x4);
     write(0x07, 0x48, 0x14);
@@ -115,9 +164,10 @@ void DWM3000Class::init()
     write(0x11, 0x04, 0xB40200);
     write(0x11, 0x08, 0x80030738);
     Serial.println("[INFO] Initialization finished.\n");
+    return config_ok;
 }
 
-void DWM3000Class::writeSysConfig()
+bool DWM3000Class::writeSysConfig()
 {
     int usr_cfg = (STDRD_SYS_CONFIG & 0xFFF) | (config[5] << 3) | (config[6] << 4);
     write(GEN_CFG_AES_LOW_REG, 0x10, usr_cfg);
@@ -126,7 +176,8 @@ void DWM3000Class::writeSysConfig()
         Serial.println("[ERROR] SCP ERROR! TX & RX Preamble Code higher than 24!");
 
     int otp_write = 0x1400;
-    if (config[1] >= 256) otp_write |= 0x04;
+    if (config[1] >= 256)
+        otp_write |= 0x04;
 
     write(OTP_IF_REG, 0x08, otp_write);
     write(DRX_REG, 0x00, 0x00, 1);
@@ -170,10 +221,14 @@ void DWM3000Class::writeSysConfig()
 
     int success = 0;
     for (int i = 0; i < 100; i++)
+    {
         if (read(GEN_CFG_AES_LOW_REG, 0x0) & 0x2) { success = 1; break; }
+    }
 
-    if (!success) Serial.println("[ERROR] Couldn't lock PLL Clock!");
-    else          Serial.println("[INFO] PLL is now locked.");
+    if (!success)
+        Serial.println("[ERROR] Couldn't lock PLL Clock!");
+    else
+        Serial.println("[INFO] PLL is now locked.");
 
     int otp_val = read(OTP_IF_REG, 0x08);
     otp_val |= 0x40;
@@ -196,23 +251,28 @@ void DWM3000Class::writeSysConfig()
         delay(10);
     }
 
-    if (succ) Serial.println("[INFO] PGF calibration complete.");
-    else      Serial.println("[ERROR] PGF calibration failed!");
+    if (succ)
+        Serial.println("[INFO] PGF calibration complete.");
+    else
+        Serial.println("[ERROR] PGF calibration failed!");
 
     write(EXT_SYNC_REG, 0x0C, 0x00);
     write(EXT_SYNC_REG, 0x20, 0x01);
 
     int rx_cal_res = read(EXT_SYNC_REG, 0x14);
-    if (rx_cal_res == 0x1fffffff) Serial.println("[ERROR] PGF_CAL failed in stage I!");
+    if (rx_cal_res == 0x1fffffff)
+        Serial.println("[ERROR] PGF_CAL failed in stage I!");
     rx_cal_res = read(EXT_SYNC_REG, 0x1C);
-    if (rx_cal_res == 0x1fffffff) Serial.println("[ERROR] PGF_CAL failed in stage Q!");
+    if (rx_cal_res == 0x1fffffff)
+        Serial.println("[ERROR] PGF_CAL failed in stage Q!");
 
     write(RF_CONF_REG, 0x48, ldo_ctrl_val);
     write(0x0E, 0x02, 0x01);
     setTXAntennaDelay(ANTENNA_DELAY);
+    return success && succ;   // PLL locked && PGF calibration complete
 }
 
-void DWM3000Class::configureAsTX()
+void DWM3000Class::applyTxRfSettings()
 {
     write(RF_CONF_REG, 0x1C, 0x34);
     write(GEN_CFG_AES_HIGH_REG, 0x0C, 0xFDFDFDFD);
@@ -225,15 +285,15 @@ void DWM3000Class::setupGPIO()
 
 // ── Double-Sided Ranging ──────────────────────────────────────────────────────
 
-bool DWM3000Class::ds_sendFrame(int stage)
+bool DWM3000Class::sendRangingFrame(int frame_type)
 {
     clearSystemStatus();
     setMode(1);
     write(0x14, 0x01, sender      & 0xFF);
     write(0x14, 0x02, destination & 0xFF);
-    write(0x14, 0x03, stage & 0x7);
+    write(0x14, 0x03, frame_type & 0x7);
     setFrameLength(4);
-    TXInstantRX();
+    startTxThenRx();
 
     for (int i = 0; i < 200; i++)
     {
@@ -241,32 +301,37 @@ bool DWM3000Class::ds_sendFrame(int stage)
         if (sentFrameSucc())
         {
             clearSystemStatus();
-            standardRX();
+            startRx();
             return true;
         }
     }
 
     uint32_t status = read(GEN_CFG_AES_LOW_REG, 0x44);
-    Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, stage=%d\n",
-                  (unsigned long)status, sender, destination, stage);
+    Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, frame_type=%d\n",
+                  (unsigned long)status, sender, destination, frame_type);
     clearSystemStatus();
-    standardRX();
+    startRx();
     return false;
 }
 
-void DWM3000Class::ds_sendRTInfo(int t_roundB, int t_replyB)
+// Report frame (type 4): [mode, sender, dest, 4, t_roundB (4 bytes LE), t_replyB (4 bytes LE)].
+// Both times in DW device time units (~15.65 ps). Starts TX and returns at once; the caller
+// waits for TXFRS (sentFrameSucc()).
+void DWM3000Class::sendReport(int t_roundB, int t_replyB)
 {
     setMode(1);
     write(0x14, 0x01, sender      & 0xFF);
     write(0x14, 0x02, destination & 0xFF);
     write(0x14, 0x03, 4);
-    write(0x14, 0x04, t_roundB);
-    write(0x14, 0x08, t_replyB);
+    // Explicit 4-byte length: without it write() sends only as many bytes as the value
+    // needs, leaving stale bytes from the previous frame in the upper part of the field.
+    write(0x14, 0x04, (uint32_t)t_roundB, 4);
+    write(0x14, 0x08, (uint32_t)t_replyB, 4);
     setFrameLength(12);
-    TXInstantRX();
+    startTxThenRx();
 }
 
-int DWM3000Class::ds_processRTInfo(int t_roundA, int t_replyA,
+int DWM3000Class::computeTofTicks(int t_roundA, int t_replyA,
                                     int t_roundB, int t_replyB, int clk_offset)
 {
     if (DEBUG_OUTPUT)
@@ -288,57 +353,61 @@ int DWM3000Class::ds_processRTInfo(int t_roundA, int t_replyA,
     return combined_rt / 2;
 }
 
-int  DWM3000Class::ds_getStage()     { return read(0x12, 0x03) & 0b111; }
-bool DWM3000Class::ds_isErrorFrame() { return ((read(0x12, 0x00) & 0x7) == 7); }
-
-void DWM3000Class::ds_sendErrorFrame()
+int DWM3000Class::getFrameType()
 {
-    Serial.println("[WARNING] Error Frame sent. Reverting back to stage 0.");
-    setMode(7);
-    setFrameLength(3);
-    standardTX();
+    return read(0x12, 0x03) & 0b111;
+}
+
+bool DWM3000Class::isErrorFrame()
+{
+    return ((read(0x12, 0x00) & 0x7) == 7);
 }
 
 // ── Radio Settings ────────────────────────────────────────────────────────────
 
 void DWM3000Class::setChannel(uint8_t data)
-    { if (data == CHANNEL_5 || data == CHANNEL_9) config[0] = data; }
+{
+    if (data == CHANNEL_5 || data == CHANNEL_9) config[0] = data;
+}
 
 void DWM3000Class::setPreambleLength(uint8_t data)
 {
-    if (data == PREAMBLE_32  || data == PREAMBLE_64   || data == PREAMBLE_256  ||
-        data == PREAMBLE_512 || data == PREAMBLE_1024 || data == PREAMBLE_1536 ||
+    if (data == PREAMBLE_32  || data == PREAMBLE_64   || data == PREAMBLE_1024 ||
+        data == PREAMBLE_256 || data == PREAMBLE_512  || data == PREAMBLE_1536 ||
         data == PREAMBLE_2048 || data == PREAMBLE_4096)
         config[1] = data;
 }
 
 void DWM3000Class::setPreambleCode(uint8_t data)
-    { if (data <= 12 && data >= 9) config[2] = data; }
+{
+    if (data <= 12 && data >= 9) config[2] = data;
+}
 
 void DWM3000Class::setPACSize(uint8_t data)
-    { if (data == PAC4 || data == PAC8 || data == PAC16 || data == PAC32) config[3] = data; }
+{
+    if (data == PAC4 || data == PAC8 || data == PAC16 || data == PAC32) config[3] = data;
+}
 
 void DWM3000Class::setDatarate(uint8_t data)
-    { if (data == DATARATE_6_8MB || data == DATARATE_850KB) config[4] = data; }
+{
+    if (data == DATARATE_6_8MB || data == DATARATE_850KB) config[4] = data;
+}
 
 void DWM3000Class::setPHRMode(uint8_t data)
-    { if (data == PHR_MODE_STANDARD || data == PHR_MODE_LONG) config[5] = data; }
+{
+    if (data == PHR_MODE_STANDARD || data == PHR_MODE_LONG) config[5] = data;
+}
 
 void DWM3000Class::setPHRRate(uint8_t data)
-    { if (data == PHR_RATE_6_8MB || data == PHR_RATE_850KB) config[6] = data; }
+{
+    if (data == PHR_RATE_6_8MB || data == PHR_RATE_850KB) config[6] = data;
+}
 
 // ── Protocol Settings ─────────────────────────────────────────────────────────
 
-void DWM3000Class::setMode(int mode) { write(0x14, 0x00, mode & 0x7); }
-
-void DWM3000Class::setTXFrame(unsigned long long frame_data)
+void DWM3000Class::setMode(int mode)
 {
-    if (frame_data > ((pow(2, 8 * 8) - FCS_LEN)))
-    {
-        Serial.println("[ERROR] Frame is too long (> 1023 Bytes - FCS_LEN)!");
-        return;
-    }
-    write(TX_BUFFER_REG, 0x00, frame_data);
+    write(0x14, 0x00, mode & 0x7);
 }
 
 void DWM3000Class::setFrameLength(int frameLen)
@@ -350,19 +419,27 @@ void DWM3000Class::setFrameLength(int frameLen)
         Serial.println("[ERROR] Frame length + FCS_LEN (2) is longer than 1023. Aborting!");
         return;
     }
-    write(GEN_CFG_AES_LOW_REG, 0x24, (curr_cfg & 0xFFFFFC00) | frameLen);
+    int tmp_cfg = (curr_cfg & 0xFFFFFC00) | frameLen;
+    write(GEN_CFG_AES_LOW_REG, 0x24, tmp_cfg);
 }
 
-void DWM3000Class::setTXAntennaDelay(int delay) { ANTENNA_DELAY = delay; write(0x01, 0x04, delay); }
-void DWM3000Class::setSenderID(int senderID)     { sender      = senderID; }
-void DWM3000Class::setDestinationID(int destID)  { destination = destID;   }
+void DWM3000Class::setTXAntennaDelay(int delay)
+{
+    ANTENNA_DELAY = delay;
+    write(0x01, 0x04, delay);
+}
+
+void DWM3000Class::setSenderID(int senderID)      { sender      = senderID; }
+void DWM3000Class::setDestinationID(int destID)   { destination = destID;   }
 
 // ── Status Checks ─────────────────────────────────────────────────────────────
 
 int DWM3000Class::receivedFrameSucc()
 {
+    // 1 = good frame (RXFCG: FCS/CRC good), 2 = receive error, 0 = nothing yet.
+    // RXFR alone is not enough: it is also set for frames whose FCS is bad.
     int sys_stat = read(GEN_CFG_AES_LOW_REG, 0x44);
-    if ((sys_stat & SYS_STATUS_FRAME_RX_SUCC) > 0) return 1;
+    if ((sys_stat & SYS_STATUS_FRAME_RX_GOOD) > 0) return 1;
     if ((sys_stat & SYS_STATUS_RX_ERR)        > 0) return 2;
     return 0;
 }
@@ -373,8 +450,8 @@ int DWM3000Class::sentFrameSucc()
     return ((sys_stat & SYS_STATUS_FRAME_TX_SUCC) == SYS_STATUS_FRAME_TX_SUCC) ? 1 : 0;
 }
 
-int  DWM3000Class::getSenderID()      { return read(0x12, 0x01) & 0xFF; }
-int  DWM3000Class::getDestinationID() { return read(0x12, 0x02) & 0xFF; }
+int  DWM3000Class::getSenderID()     { return read(0x12, 0x01) & 0xFF; }
+int  DWM3000Class::getDestinationID(){ return read(0x12, 0x02) & 0xFF; }
 
 bool DWM3000Class::checkForIDLE()
 {
@@ -388,29 +465,25 @@ bool DWM3000Class::checkSPI() { return checkForDevID(); }
 
 double DWM3000Class::getSignalStrength()
 {
-    int CIRpower     = read(0x0C, 0x2C) & 0x1FF;
-    int PAC_val      = read(0x0C, 0x58) & 0xFFF;
-    unsigned int DGC = (read(0x03, 0x60) >> 28) & 0x7;
+    int CIRpower      = read(0x0C, 0x2C) & 0x1FF;
+    int PAC_val       = read(0x0C, 0x58) & 0xFFF;
+    unsigned int DGC  = (read(0x03, 0x60) >> 28) & 0x7;
     return 10 * log10((CIRpower * (1 << 21)) / pow(PAC_val, 2)) + (6 * DGC) - 121.7;
 }
 
 double DWM3000Class::getFirstPathSignalStrength()
 {
-    float f1         = (read(0x0C, 0x30) & 0x3FFFFF) >> 2;
-    float f2         = (read(0x0C, 0x34) & 0x3FFFFF) >> 2;
-    float f3         = (read(0x0C, 0x38) & 0x3FFFFF) >> 2;
-    int PAC_val      = read(0x0C, 0x58) & 0xFFF;
-    unsigned int DGC = (read(0x03, 0x60) >> 28) & 0x7;
+    float f1          = (read(0x0C, 0x30) & 0x3FFFFF) >> 2;
+    float f2          = (read(0x0C, 0x34) & 0x3FFFFF) >> 2;
+    float f3          = (read(0x0C, 0x38) & 0x3FFFFF) >> 2;
+    int PAC_val       = read(0x0C, 0x58) & 0xFFF;
+    unsigned int DGC  = (read(0x03, 0x60) >> 28) & 0x7;
     return 10 * log10((pow(f1, 2) + pow(f2, 2) + pow(f3, 2)) / pow(PAC_val, 2)) + (6 * DGC) - 121.7;
 }
 
-int DWM3000Class::getTXAntennaDelay() { return read(0x01, 0x04) & 0xFFFF; }
-
-long double DWM3000Class::getClockOffset()
+int DWM3000Class::getTXAntennaDelay()
 {
-    return config[0] == CHANNEL_5
-        ? getRawClockOffset() * CLOCK_OFFSET_CHAN_5_CONSTANT / 1000000
-        : getRawClockOffset() * CLOCK_OFFSET_CHAN_9_CONSTANT / 1000000;
+    return read(0x01, 0x04) & 0xFFFF;
 }
 
 long double DWM3000Class::getClockOffset(int32_t sec_clock_offset)
@@ -423,21 +496,10 @@ long double DWM3000Class::getClockOffset(int32_t sec_clock_offset)
 int DWM3000Class::getRawClockOffset()
 {
     int raw_offset = read(0x06, 0x29) & 0x1FFFFF;
-    if (raw_offset & (1 << 20)) raw_offset |= ~((1 << 21) - 1);
+    if (raw_offset & (1 << 20))
+        raw_offset |= ~((1 << 21) - 1);
     if (DEBUG_OUTPUT) { Serial.print("Raw offset: "); Serial.println(raw_offset); }
     return raw_offset;
-}
-
-float DWM3000Class::getTempInC()
-{
-    write(0x07, 0x34, 0x04);
-    write(0x08, 0x00, 0x01);
-    while (!(read(0x08, 0x04) & 0x01)) {}
-    int res      = (read(0x08, 0x08) & 0xFF00) >> 8;
-    int otp_temp = readOTP(0x09) & 0xFF;
-    float tmp    = (float)((res - otp_temp) * 1.05f) + 22.0f;
-    write(0x08, 0x00, 0x00, 1);
-    return tmp;
 }
 
 unsigned long long DWM3000Class::readRXTimestamp()
@@ -457,10 +519,14 @@ unsigned long long DWM3000Class::readTXTimestamp()
 // ── Chip Interaction ──────────────────────────────────────────────────────────
 
 uint32_t DWM3000Class::write(int base, int sub, uint32_t data, int dataLen)
-    { return readOrWriteFullAddress(base, sub, data, dataLen, 1); }
+{
+    return readOrWriteFullAddress(base, sub, data, dataLen, 1);
+}
 
 uint32_t DWM3000Class::write(int base, int sub, uint32_t data)
-    { return readOrWriteFullAddress(base, sub, data, 0, 1); }
+{
+    return readOrWriteFullAddress(base, sub, data, 0, 1);
+}
 
 uint32_t DWM3000Class::read(int base, int sub)
 {
@@ -469,7 +535,12 @@ uint32_t DWM3000Class::read(int base, int sub)
     return tmp;
 }
 
-uint8_t  DWM3000Class::read8bit(int base, int sub) { return (uint8_t)(read(base, sub) >> 24); }
+// Byte at (base, sub). read() returns 4 bytes little-endian, so this is the low byte
+// (the old ">> 24" returned the byte at sub + 3).
+uint8_t DWM3000Class::read8bit(int base, int sub)
+{
+    return (uint8_t)(read(base, sub) & 0xFF);
+}
 
 uint32_t DWM3000Class::readOTP(uint8_t addr)
 {
@@ -478,30 +549,12 @@ uint32_t DWM3000Class::readOTP(uint8_t addr)
     return read(OTP_IF_REG, 0x10);
 }
 
-// ── Delayed Sending ───────────────────────────────────────────────────────────
+// ── Transfer / Receive Modes (DW3000 fast commands) ──────────────────────────
 
-void DWM3000Class::writeTXDelay(uint32_t delay) { write(0x00, 0x2C, delay); }
-
-void DWM3000Class::prepareDelayedTX()
-{
-    long long rx_ts             = readRXTimestamp();
-    uint32_t exact_tx_timestamp = (long long)(rx_ts + TRANSMIT_DELAY) >> 8;
-    long long calc_tx_timestamp = ((rx_ts + TRANSMIT_DELAY) & ~TRANSMIT_DIFF) + ANTENNA_DELAY;
-    uint32_t reply_delay        = calc_tx_timestamp - rx_ts;
-    write(0x14, 0x01, sender      & 0xFF);
-    write(0x14, 0x02, destination & 0xFF);
-    write(0x14, 0x03, reply_delay);
-    setFrameLength(7);
-    writeTXDelay(exact_tx_timestamp);
-}
-
-// ── Transfer / Receive Modes ──────────────────────────────────────────────────
-
-void DWM3000Class::delayedTXThenRX() { writeFastCommand(0x0F); }
-void DWM3000Class::delayedTX()       { writeFastCommand(0x03); }
-void DWM3000Class::standardTX()      { writeFastCommand(0x01); }
-void DWM3000Class::standardRX()      { writeFastCommand(0x02); }
-void DWM3000Class::TXInstantRX()     { writeFastCommand(0x0C); }
+void DWM3000Class::startTx()      { writeFastCommand(0x01); }
+void DWM3000Class::startRx()      { writeFastCommand(0x02); }
+void DWM3000Class::startTxThenRx()     { writeFastCommand(0x0C); }
+void DWM3000Class::forceTRXOff()     { writeFastCommand(0x00); }   // CMD_TXRXOFF
 
 // ── Firmware Interaction ──────────────────────────────────────────────────────
 
@@ -517,66 +570,24 @@ void DWM3000Class::softReset()
 
 void DWM3000Class::hardReset()
 {
-    pinMode(RST_PIN, OUTPUT);
-    digitalWrite(RST_PIN, LOW);
+    pinMode(resetPin, OUTPUT);
+    digitalWrite(resetPin, LOW);
     delay(10);
-    pinMode(RST_PIN, INPUT);
+    pinMode(resetPin, INPUT);
+    delay(200);
 }
 
-void DWM3000Class::clearSystemStatus() { write(GEN_CFG_AES_LOW_REG, 0x44, 0xFFFFFFFF); }
-
-// ── Hardware Status ───────────────────────────────────────────────────────────
-
-void DWM3000Class::pullLEDHigh(int led)
+void DWM3000Class::clearSystemStatus()
 {
-    if (led > 2) return;
-    led_status |= (1 << led);
-    write(0x05, 0x0C, led_status);
-}
-
-void DWM3000Class::pullLEDLow(int led)
-{
-    if (led > 2) return;
-    led_status &= ~((int)1 << led);
-    write(0x05, 0x0C, led_status);
+    write(GEN_CFG_AES_LOW_REG, 0x44, 0xFFFFFFFF);
 }
 
 // ── Calculation / Conversion ──────────────────────────────────────────────────
 
+// Device time units (~15.65 ps each) -> centimetres of radio path.
 double DWM3000Class::convertToCM(int DWM3000_ps_units)
-    { return (double)DWM3000_ps_units * PS_UNIT * SPEED_OF_LIGHT; }
-
-void DWM3000Class::calculateTXRXdiff()
 {
-    unsigned long long ping_tx = readTXTimestamp();
-    unsigned long long ping_rx = readRXTimestamp();
-    long double clock_offset   = 1.0 + getClockOffset();
-    long long t_reply          = read(RX_BUFFER_0_REG, 0x03);
-    if (t_reply == 0) return;
-    long long t_round     = ping_rx - ping_tx;
-    long long t_prop      = lround((t_round - lround(t_reply * clock_offset)) / 2);
-    long double t_prop_cm = t_prop * PS_UNIT * SPEED_OF_LIGHT;
-    if (t_prop_cm >= 0) { printDouble(t_prop_cm, 100, false); Serial.println("cm"); }
-}
-
-// ── Printing ──────────────────────────────────────────────────────────────────
-
-void DWM3000Class::printRoundTripInformation()
-{
-    Serial.println("\nRound Trip Information:");
-    Serial.print("TX Timestamp: "); Serial.println((long long)readTXTimestamp());
-    Serial.print("RX Timestamp: "); Serial.println((long long)readRXTimestamp());
-}
-
-void DWM3000Class::printDouble(double val, unsigned int precision, bool linebreak)
-{
-    Serial.print(int(val));
-    Serial.print(".");
-    unsigned int frac = val >= 0
-        ? (val - int(val)) * precision
-        : (int(val) - val) * precision;
-    if (linebreak) Serial.println(frac, DEC);
-    else           Serial.print(frac, DEC);
+    return (double)DWM3000_ps_units * PS_UNIT * SPEED_OF_LIGHT;
 }
 
 // ── Private Helpers ───────────────────────────────────────────────────────────
@@ -588,13 +599,15 @@ void DWM3000Class::setBit(int reg_addr, int sub_addr, int shift, bool b)
     write(reg_addr, sub_addr, tmpByte);
 }
 
-void DWM3000Class::setBitLow(int reg_addr, int sub_addr, int shift)  { setBit(reg_addr, sub_addr, shift, 0); }
 void DWM3000Class::setBitHigh(int reg_addr, int sub_addr, int shift) { setBit(reg_addr, sub_addr, shift, 1); }
 
 void DWM3000Class::writeFastCommand(int cmd)
 {
     if (DEBUG_OUTPUT) Serial.print("[INFO] Executing short command: ");
-    int header = 0x1 | ((cmd & 0x1F) << 1) | 0x80;
+    int header = 0;
+    header |= 0x1;
+    header |= (cmd & 0x1F) << 1;
+    header |= 0x80;
     if (DEBUG_OUTPUT) Serial.println(header, BIN);
     int header_arr[] = {header};
     sendBytes(header_arr, 1, 0);
@@ -620,7 +633,8 @@ uint32_t DWM3000Class::readOrWriteFullAddress(uint32_t base, uint32_t sub, uint3
         int headerArr[header_size];
         if (header_size == 1) { headerArr[0] = header; }
         else { headerArr[0] = (header & 0xFF00) >> 8; headerArr[1] = header & 0xFF; }
-        return (uint32_t)sendBytes(headerArr, header_size, 4);
+        res = (uint32_t)sendBytes(headerArr, header_size, 4);
+        return res;
     }
     else
     {
@@ -633,23 +647,32 @@ uint32_t DWM3000Class::readOrWriteFullAddress(uint32_t base, uint32_t sub, uint3
                 payload_bytes = (payload_bits - (payload_bits % 8)) / 8;
                 if ((payload_bits % 8) > 0) payload_bytes++;
             }
-            else { payload_bytes = 1; }
+            else
+            {
+                payload_bytes = 1;
+            }
         }
-        else { payload_bytes = dataLen; }
-
+        else
+        {
+            payload_bytes = dataLen;
+        }
         int payload[header_size + payload_bytes];
         if (header_size == 1) { payload[0] = header; }
         else { payload[0] = (header & 0xFF00) >> 8; payload[1] = header & 0xFF; }
         for (uint32_t i = 0; i < payload_bytes; i++)
             payload[header_size + i] = (data >> i * 8) & 0xFF;
-        return (uint32_t)sendBytes(payload, 2 + payload_bytes, 0);
+        // header_size, not a fixed 2: for sub-address 0 the header is one byte, and sending
+        // 2 + payload_bytes read past the array and wrote a stray byte into the next register.
+        res = (uint32_t)sendBytes(payload, header_size + payload_bytes, 0);
+        return res;
     }
 }
 
 uint32_t DWM3000Class::sendBytes(int b[], int lenB, int recLen)
 {
-    digitalWrite(CHIP_SELECT_PIN, LOW);
+    digitalWrite(chipSelectPin, LOW);
     for (int i = 0; i < lenB; i++) SPI.transfer(b[i]);
+
     uint32_t val = 0;
     if (recLen > 0)
     {
@@ -660,7 +683,7 @@ uint32_t DWM3000Class::sendBytes(int b[], int lenB, int recLen)
             else        val |= (uint32_t)tmp << 8 * i;
         }
     }
-    digitalWrite(CHIP_SELECT_PIN, HIGH);
+    digitalWrite(chipSelectPin, HIGH);
     return val;
 }
 
@@ -673,7 +696,10 @@ void DWM3000Class::clearAONConfig()
     delay(1);
 }
 
-unsigned int DWM3000Class::countBits(unsigned int number) { return (int)log2(number) + 1; }
+unsigned int DWM3000Class::countBits(unsigned int number)
+{
+    return (int)log2(number) + 1;
+}
 
 int DWM3000Class::checkForDevID()
 {
@@ -684,36 +710,4 @@ int DWM3000Class::checkForDevID()
         return 0;
     }
     return 1;
-}
-
-// ── Timeout Helper ───────────────────────────────────────────────────────────
-
-bool DWM3000Class::timeout(bool reset)
-{
-    if (reset == true)
-    {
-        last_time = millis();
-        return false;
-    }
-    else
-    {
-        if (millis() - last_time > RESPONSE_TIMEOUT_MS){
-            return true; 
-        }
-        else{
-            return false; 
-        }
-    }
-}
-
-// ─── Radio Reset Helper ───────────────────────────────────────────────────────
-
-void resetRadio()
-{
-    Serial.println("[INFO] Performing radio reset...");
-    DWM3000.softReset();
-    delay(100);
-    DWM3000.clearSystemStatus();
-    DWM3000.configureAsTX();
-    DWM3000.standardRX();
 }
