@@ -319,14 +319,19 @@ bool DWM3000Class::ds_sendFrame(int stage)
     return false;
 }
 
+// Report frame (stage 4): [mode, sender, dest, 4, t_roundB (4 bytes LE), t_replyB (4 bytes LE)].
+// Both times in DW device time units (~15.65 ps). Starts TX and returns at once; the caller
+// waits for TXFRS (sentFrameSucc()).
 void DWM3000Class::ds_sendRTInfo(int t_roundB, int t_replyB)
 {
     setMode(1);
     write(0x14, 0x01, sender      & 0xFF);
     write(0x14, 0x02, destination & 0xFF);
     write(0x14, 0x03, 4);
-    write(0x14, 0x04, t_roundB);
-    write(0x14, 0x08, t_replyB);
+    // Explicit 4-byte length: without it write() sends only as many bytes as the value
+    // needs, leaving stale bytes from the previous frame in the upper part of the field.
+    write(0x14, 0x04, (uint32_t)t_roundB, 4);
+    write(0x14, 0x08, (uint32_t)t_replyB, 4);
     setFrameLength(12);
     TXInstantRX();
 }
@@ -572,9 +577,11 @@ uint32_t DWM3000Class::read(int base, int sub)
     return tmp;
 }
 
+// Byte at (base, sub). read() returns 4 bytes little-endian, so this is the low byte
+// (the old ">> 24" returned the byte at sub + 3).
 uint8_t DWM3000Class::read8bit(int base, int sub)
 {
-    return (uint8_t)(read(base, sub) >> 24);
+    return (uint8_t)(read(base, sub) & 0xFF);
 }
 
 uint32_t DWM3000Class::readOTP(uint8_t addr)
@@ -772,7 +779,9 @@ uint32_t DWM3000Class::readOrWriteFullAddress(uint32_t base, uint32_t sub, uint3
         else { payload[0] = (header & 0xFF00) >> 8; payload[1] = header & 0xFF; }
         for (uint32_t i = 0; i < payload_bytes; i++)
             payload[header_size + i] = (data >> i * 8) & 0xFF;
-        res = (uint32_t)sendBytes(payload, 2 + payload_bytes, 0);
+        // header_size, not a fixed 2: for sub-address 0 the header is one byte, and sending
+        // 2 + payload_bytes read past the array and wrote a stray byte into the next register.
+        res = (uint32_t)sendBytes(payload, header_size + payload_bytes, 0);
         return res;
     }
 }
