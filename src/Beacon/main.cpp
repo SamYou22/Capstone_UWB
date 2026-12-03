@@ -62,7 +62,7 @@ static void rearmReceiver()
 {
     DWM3000.forceTRXOff();
     DWM3000.clearSystemStatus();
-    DWM3000.standardRX();
+    DWM3000.startRx();
 }
 
 static void endSession()
@@ -99,12 +99,12 @@ static bool bringUpBeaconRadio()
         Serial.printf("[ERROR] Radio bring-up failed at: %s\n", failed_step);
         return false;
     }
-    DWM3000.standardRX();
+    DWM3000.startRx();
     Serial.println("[INFO] Radio bring-up complete.");
     return true;
 }
 
-// Waits (bounded) for the frame started by ds_sendRTInfo() to leave the antenna.
+// Waits (bounded) for the frame started by sendReport() to leave the antenna.
 static bool waitForTxDone()
 {
     for (int i = 0; i < 200; i++)   // up to ~20 ms
@@ -181,14 +181,14 @@ void loop()
     {
         rx_errors++;
         DWM3000.clearSystemStatus();
-        DWM3000.standardRX();
+        DWM3000.startRx();
         return;
     }
 
-    bool error_frame = DWM3000.ds_isErrorFrame();
+    bool error_frame = DWM3000.isErrorFrame();
     int  sender      = DWM3000.getSenderID();
     int  destination = DWM3000.getDestinationID();
-    int  frame_type  = DWM3000.ds_getStage();
+    int  frame_type  = DWM3000.getFrameType();
 
     // A Poll from any vest radio starts a new session (and abandons any session in progress).
     if (!error_frame && destination == BEACON_ID && frame_type == FRAME_POLL && isVestRadioId(sender))
@@ -197,7 +197,7 @@ void loop()
         t2_poll_rx = DWM3000.readRXTimestamp();                 // T2
         DWM3000.clearSystemStatus();
         DWM3000.setDestinationID(sender);
-        if (!DWM3000.ds_sendFrame(FRAME_RESPONSE))              // receiver is re-armed either way
+        if (!DWM3000.sendRangingFrame(FRAME_RESPONSE))              // receiver is re-armed either way
         {
             tx_failures++;
             endSession();
@@ -220,10 +220,10 @@ void loop()
         int t_roundB = (int)(t6_final_rx - t3_response_tx);
         DWM3000.clearSystemStatus();
         DWM3000.setDestinationID(session_peer);
-        DWM3000.ds_sendRTInfo(t_roundB, t_replyB);              // Report (type 4)
+        DWM3000.sendReport(t_roundB, t_replyB);              // Report (type 4)
         if (!waitForTxDone()) tx_failures++;
         DWM3000.clearSystemStatus();
-        DWM3000.standardRX();
+        DWM3000.startRx();
 
         reports_to[session_peer - VEST_RADIO_ID_BASE]++;
         last_success_ms = millis();
@@ -240,5 +240,5 @@ void loop()
     Serial.printf("[RX] ignored: sender=%d dest=%d type=%d error=%d\n", sender, destination, frame_type, error_frame);
 #endif
     DWM3000.clearSystemStatus();
-    DWM3000.standardRX();
+    DWM3000.startRx();
 }

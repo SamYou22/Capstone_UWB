@@ -95,7 +95,7 @@ const char *DWM3000Class::bringUp(int sender_id, int tx_antenna_delay, int dev_i
     setupGPIO();
     setTXAntennaDelay(tx_antenna_delay);
     setSenderID(sender_id);
-    configureAsTX();
+    applyTxRfSettings();
     clearSystemStatus();
     forceTRXOff();
     return nullptr;
@@ -268,7 +268,7 @@ bool DWM3000Class::writeSysConfig()
     return success && succ;   // PLL locked && PGF calibration complete
 }
 
-void DWM3000Class::configureAsTX()
+void DWM3000Class::applyTxRfSettings()
 {
     write(RF_CONF_REG, 0x1C, 0x34);
     write(GEN_CFG_AES_HIGH_REG, 0x0C, 0xFDFDFDFD);
@@ -281,7 +281,7 @@ void DWM3000Class::setupGPIO()
 
 // ── Double-Sided Ranging ──────────────────────────────────────────────────────
 
-bool DWM3000Class::ds_sendFrame(int stage)
+bool DWM3000Class::sendRangingFrame(int stage)
 {
     clearSystemStatus();
     setMode(1);
@@ -289,7 +289,7 @@ bool DWM3000Class::ds_sendFrame(int stage)
     write(0x14, 0x02, destination & 0xFF);
     write(0x14, 0x03, stage & 0x7);
     setFrameLength(4);
-    TXInstantRX();
+    startTxThenRx();
 
     for (int i = 0; i < 200; i++)
     {
@@ -297,7 +297,7 @@ bool DWM3000Class::ds_sendFrame(int stage)
         if (sentFrameSucc())
         {
             clearSystemStatus();
-            standardRX();
+            startRx();
             return true;
         }
     }
@@ -306,14 +306,14 @@ bool DWM3000Class::ds_sendFrame(int stage)
     Serial.printf("[ERROR] TX failed: status=0x%08lX, sender=%d, destination=%d, stage=%d\n",
                   (unsigned long)status, sender, destination, stage);
     clearSystemStatus();
-    standardRX();
+    startRx();
     return false;
 }
 
 // Report frame (stage 4): [mode, sender, dest, 4, t_roundB (4 bytes LE), t_replyB (4 bytes LE)].
 // Both times in DW device time units (~15.65 ps). Starts TX and returns at once; the caller
 // waits for TXFRS (sentFrameSucc()).
-void DWM3000Class::ds_sendRTInfo(int t_roundB, int t_replyB)
+void DWM3000Class::sendReport(int t_roundB, int t_replyB)
 {
     setMode(1);
     write(0x14, 0x01, sender      & 0xFF);
@@ -324,10 +324,10 @@ void DWM3000Class::ds_sendRTInfo(int t_roundB, int t_replyB)
     write(0x14, 0x04, (uint32_t)t_roundB, 4);
     write(0x14, 0x08, (uint32_t)t_replyB, 4);
     setFrameLength(12);
-    TXInstantRX();
+    startTxThenRx();
 }
 
-int DWM3000Class::ds_processRTInfo(int t_roundA, int t_replyA,
+int DWM3000Class::computeTofTicks(int t_roundA, int t_replyA,
                                     int t_roundB, int t_replyB, int clk_offset)
 {
     if (DEBUG_OUTPUT)
@@ -349,12 +349,12 @@ int DWM3000Class::ds_processRTInfo(int t_roundA, int t_replyA,
     return combined_rt / 2;
 }
 
-int DWM3000Class::ds_getStage()
+int DWM3000Class::getFrameType()
 {
     return read(0x12, 0x03) & 0b111;
 }
 
-bool DWM3000Class::ds_isErrorFrame()
+bool DWM3000Class::isErrorFrame()
 {
     return ((read(0x12, 0x00) & 0x7) == 7);
 }
@@ -547,9 +547,9 @@ uint32_t DWM3000Class::readOTP(uint8_t addr)
 
 // ── Transfer / Receive Modes (DW3000 fast commands) ──────────────────────────
 
-void DWM3000Class::standardTX()      { writeFastCommand(0x01); }
-void DWM3000Class::standardRX()      { writeFastCommand(0x02); }
-void DWM3000Class::TXInstantRX()     { writeFastCommand(0x0C); }
+void DWM3000Class::startTx()      { writeFastCommand(0x01); }
+void DWM3000Class::startRx()      { writeFastCommand(0x02); }
+void DWM3000Class::startTxThenRx()     { writeFastCommand(0x0C); }
 void DWM3000Class::forceTRXOff()     { writeFastCommand(0x00); }   // CMD_TXRXOFF
 
 // ── Firmware Interaction ──────────────────────────────────────────────────────

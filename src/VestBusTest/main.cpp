@@ -121,7 +121,7 @@ static void testRxListen(int k, unsigned long ms)
 {
     for (int i = 0; i < N; i++) { sel(i); DWM3000.forceTRXOff(); DWM3000.clearSystemStatus(); }
     sel(k);
-    DWM3000.standardRX();
+    DWM3000.startRx();
     uint32_t good = 0, errors = 0, err_bits_or = 0;
     int samples = 0;
     char first_frames[200] = "";
@@ -145,14 +145,14 @@ static void testRxListen(int k, unsigned long ms)
                 samples++;
             }
             DWM3000.clearSystemStatus();
-            DWM3000.standardRX();
+            DWM3000.startRx();
         }
         else if (st & SYS_STATUS_RX_ERR)
         {
             errors++;
             err_bits_or |= (st & SYS_STATUS_RX_ERR);
             DWM3000.clearSystemStatus();
-            DWM3000.standardRX();
+            DWM3000.startRx();
         }
     }
     DWM3000.forceTRXOff();
@@ -171,14 +171,14 @@ static void testLoopback(int tx, int rx, int frames)
         sel(rx);
         DWM3000.forceTRXOff();
         DWM3000.clearSystemStatus();
-        DWM3000.standardRX();
+        DWM3000.startRx();
 
         sel(tx);
         DWM3000.forceTRXOff();
         DWM3000.clearSystemStatus();
         DWM3000.setSenderID(0xA0 + tx);
         DWM3000.setDestinationID(0xB0 + rx);
-        if (DWM3000.ds_sendFrame(5)) tx_ok++;
+        if (DWM3000.sendRangingFrame(5)) tx_ok++;
         DWM3000.forceTRXOff();
         delay(2);
 
@@ -187,7 +187,7 @@ static void testLoopback(int tx, int rx, int frames)
         if (st == 1)
         {
             if (DWM3000.getSenderID() == 0xA0 + tx && DWM3000.getDestinationID() == 0xB0 + rx &&
-                DWM3000.ds_getStage() == 5) good++;
+                DWM3000.getFrameType() == 5) good++;
             else wrong++;
         }
         else if (st == 2) errors++;
@@ -220,14 +220,14 @@ static void testDevIdWhileRx(int k, uint32_t hz, int rounds)
     SPI.setFrequency(hz);
     for (int i = 0; i < N; i++) { sel(i); DWM3000.forceTRXOff(); DWM3000.clearSystemStatus(); }
     sel(k);
-    DWM3000.standardRX();
+    DWM3000.startRx();
     int bad = 0;
     uint32_t first_bad = 0;
     for (int i = 0; i < rounds; i++)
     {
         uint32_t v = DWM3000.read(0x00, 0x00);
         if (!devIdOk(v)) { if (!bad) first_bad = v; bad++; }
-        if ((i & 63) == 0) { DWM3000.clearSystemStatus(); DWM3000.standardRX(); }   // keep RX on
+        if ((i & 63) == 0) { DWM3000.clearSystemStatus(); DWM3000.startRx(); }   // keep RX on
     }
     DWM3000.forceTRXOff();
     SPI.setFrequency(1000000);

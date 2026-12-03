@@ -270,7 +270,7 @@ void loop()
         DWM3000.clearSystemStatus();
         DWM3000.setSenderID(radioId(active));
         DWM3000.setDestinationID(BEACON_ID);
-        if (!DWM3000.ds_sendFrame(FRAME_POLL))
+        if (!DWM3000.sendRangingFrame(FRAME_POLL))
         {
             h.tx_failures++;
             exchangeFailed("Poll TX failed");
@@ -302,14 +302,14 @@ void loop()
         {
             h.rx_errors++;
             DWM3000.clearSystemStatus();
-            DWM3000.standardRX();
+            DWM3000.startRx();
             break;
         }
 
-        bool error_frame = DWM3000.ds_isErrorFrame();
+        bool error_frame = DWM3000.isErrorFrame();
         int  sender      = DWM3000.getSenderID();
         int  destination = DWM3000.getDestinationID();
-        int  frame_type  = DWM3000.ds_getStage();
+        int  frame_type  = DWM3000.getFrameType();
         if (error_frame || sender != BEACON_ID || destination != radioId(active) || frame_type != expected_frame)
         {
             h.ignored++;
@@ -318,7 +318,7 @@ void loop()
                           active, sender, destination, frame_type, error_frame);
 #endif
             DWM3000.clearSystemStatus();
-            DWM3000.standardRX();
+            DWM3000.startRx();
             break;
         }
 
@@ -327,7 +327,7 @@ void loop()
             // ── timing-critical: no Serial output between T4 and T5 ──
             r.rx = DWM3000.readRXTimestamp();             // T4
             DWM3000.clearSystemStatus();
-            if (!DWM3000.ds_sendFrame(FRAME_FINAL))
+            if (!DWM3000.sendRangingFrame(FRAME_FINAL))
             {
                 h.tx_failures++;
                 exchangeFailed("Final TX failed");
@@ -346,7 +346,7 @@ void loop()
             int t_replyB   = DWM3000.read(RX_BUFFER_0_REG, 0x08);   // Report bytes 8-11
             DWM3000.clearSystemStatus();
 
-            int tof_ticks = DWM3000.ds_processRTInfo(r.t_roundA, r.t_replyA, t_roundB, t_replyB, r.clock_offset);
+            int tof_ticks = DWM3000.computeTofTicks(r.t_roundA, r.t_replyA, t_roundB, t_replyB, r.clock_offset);
             r.distance           = DWM3000.convertToCM(tof_ticks);
             r.signal_strength    = DWM3000.getSignalStrength();
             r.fp_signal_strength = DWM3000.getFirstPathSignalStrength();

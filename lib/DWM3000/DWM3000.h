@@ -104,15 +104,15 @@ public:
     static bool     waitForIdle(int max_tries = 20, int step_ms = 50);
     static uint32_t readDevID();
     static bool writeSysConfig();  // false if the PLL does not lock or PGF calibration fails
-    static void configureAsTX();
+    static void applyTxRfSettings();
     static void setupGPIO();
 
     // Double-Sided Ranging
-    static bool ds_sendFrame(int stage);
-    static void ds_sendRTInfo(int t_roundB, int t_replyB);
-    static int  ds_processRTInfo(int t_roundA, int t_replyA, int t_roundB, int t_replyB, int clock_offset);
-    static int  ds_getStage();
-    static bool ds_isErrorFrame();
+    static bool sendRangingFrame(int stage);
+    static void sendReport(int t_roundB, int t_replyB);
+    static int  computeTofTicks(int t_roundA, int t_replyA, int t_roundB, int t_replyB, int clock_offset);
+    static int  getFrameType();
+    static bool isErrorFrame();
 
     // Radio Settings
     static void setChannel(uint8_t data);
@@ -155,9 +155,9 @@ public:
     static uint32_t readOTP(uint8_t addr);
 
     // Transfer / Receive Modes
-    static void standardTX();
-    static void standardRX();
-    static void TXInstantRX();
+    static void startTx();
+    static void startRx();
+    static void startTxThenRx();
     static void forceTRXOff();     // fast command CMD_TXRXOFF (0x00): stop TX/RX, go IDLE
 
     // Firmware Interaction
