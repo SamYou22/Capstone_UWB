@@ -81,9 +81,6 @@
 #define IN_PTR_CFG_REG       0x1F
 
 // Timing / physics
-#define TRANSMIT_DELAY 0x3B9ACA00
-#define TRANSMIT_DIFF  0x1FF
-#define NS_UNIT        4.0064102564102564
 #define PS_UNIT        15.6500400641025641
 #define SPEED_OF_LIGHT 0.029979245800
 #define CLOCK_OFFSET_CHAN_5_CONSTANT -0.5731e-3f
@@ -97,7 +94,6 @@ class DWM3000Class
 {
 public:
     // Chip Setup
-    static void spiSelect(uint8_t cs);
     static void begin();
     static void begin(uint8_t cs, uint8_t resetPin);
     static bool init();            // full configuration; false if DEV_ID/IDLE/PLL/PGF fails
@@ -117,7 +113,6 @@ public:
     static int  ds_processRTInfo(int t_roundA, int t_replyA, int t_roundB, int t_replyB, int clock_offset);
     static int  ds_getStage();
     static bool ds_isErrorFrame();
-    static void ds_sendErrorFrame();
 
     // Radio Settings
     static void setChannel(uint8_t data);
@@ -130,7 +125,6 @@ public:
 
     // Protocol Settings
     static void setMode(int mode);
-    static void setTXFrame(unsigned long long frame_data);
     static void setFrameLength(int frame_len);
     static void setTXAntennaDelay(int delay);
     static void setSenderID(int senderID);
@@ -148,10 +142,8 @@ public:
     static double        getSignalStrength();
     static double        getFirstPathSignalStrength();
     static int           getTXAntennaDelay();
-    static long double   getClockOffset();
     static long double   getClockOffset(int32_t ext_clock_offset);
     static int           getRawClockOffset();
-    static float         getTempInC();
     static unsigned long long readRXTimestamp();
     static unsigned long long readTXTimestamp();
 
@@ -162,13 +154,7 @@ public:
     static uint8_t  read8bit(int base, int sub);
     static uint32_t readOTP(uint8_t addr);
 
-    // Delayed Sending
-    static void writeTXDelay(uint32_t delay);
-    static void prepareDelayedTX();
-
     // Transfer / Receive Modes
-    static void delayedTXThenRX();
-    static void delayedTX();
     static void standardTX();
     static void standardRX();
     static void TXInstantRX();
@@ -179,17 +165,8 @@ public:
     static void hardReset();
     static void clearSystemStatus();
 
-    // Hardware Status
-    static void pullLEDHigh(int led);
-    static void pullLEDLow(int led);
-
     // Calculation / Conversion
     static double convertToCM(int DWM3000_ps_units);
-    static void   calculateTXRXdiff();
-
-    // Printing
-    static void printRoundTripInformation();
-    static void printDouble(double val, unsigned int precision, bool linebreak);
 
     // Hardware pins
     static uint8_t chipSelectPin;
@@ -197,7 +174,6 @@ public:
 
 private:
     static void setBit(int reg_addr, int sub_addr, int shift, bool b);
-    static void setBitLow(int reg_addr, int sub_addr, int shift);
     static void setBitHigh(int reg_addr, int sub_addr, int shift);
 
     static void writeFastCommand(int cmd);
