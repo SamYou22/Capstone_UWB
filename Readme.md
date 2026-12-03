@@ -204,7 +204,7 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 | `[FAIL] Rk: timeout waiting for Report` | The Response arrived but the Report did not | Usually range or RF; check the beacon's `final_timeouts` |
 | `[FAIL] Rk: Poll TX failed` / `Final TX failed` | The radio did not report TX done | Radio unconfigured or a power problem; recovery re-inits it |
 | `[FAIL] Rk: SPI check (DEV_ID) failed` with `[ERROR] DEV_ID IS WRONG!` | Radio unplugged, unpowered or a bus fault | Check the harness; bus tests A and I |
-| `[FAIL] Rk: RX timestamp did not update (stale T4)` / `TX timestamp did not update (stale T1/T5)` / `implausible distance (bad timestamps)` | The exchange completed but its timestamps are invalid (counted as `bad_result`) | Recovery re-inits the radio. If it keeps happening, power-cycle the radio; seen once after a radio glitch |
+| `[FAIL] Rk: RX timestamp did not update (stale T4)` / `TX timestamp did not update (stale T1/T5)` / `implausible distance (bad timestamps)` | The exchange completed but its timestamps are invalid (counted as `bad_result`) | Recovery re-inits the radio. Seen when a radio was reset by hand while the vest was running (the chip falls back to default registers). If it keeps happening, power-cycle the radio |
 | `[RECOVERY] Rk: full re-init after n failed exchanges` | Automatic re-init (every 3 failures) | None, unless it repeats |
 | `[OFFLINE] Rk: <reason>. Retrying every 5000 ms.` | Radio *k* taken out of rotation; the others keep ranging | Fix the radio; it comes back by itself |
 | `[ONLINE] Rk is back online` | A retry succeeded | — |
