@@ -27,7 +27,7 @@ struct VestRadioConfig
 static const VestRadioConfig VEST_RADIOS[] = {
     { 4, 27, 16350 },      // R0 -> over-the-air ID 10
     { 5, 26, 16350 },      // R1 -> over-the-air ID 11
-//  { 15, 25, 16350 },     // R2 -> ID 12 (pins from the old `cycle` branch; confirm before use)
+    { 15, 25, 16350 },     // R2 -> over-the-air ID 12
 };
 constexpr int NUM_VEST_RADIOS = sizeof(VEST_RADIOS) / sizeof(VEST_RADIOS[0]);
 static_assert(NUM_VEST_RADIOS <= MAX_VEST_RADIOS, "the beacon only answers MAX_VEST_RADIOS vest radio IDs");

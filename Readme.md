@@ -38,13 +38,13 @@ ESP32 ── shared SPI (SCK 18, MISO 19, MOSI 23)       ESP32 ── DWM3000  C
 
 ### Pin table
 
-| Signal | Vest R0 | Vest R1 | Vest R2 (future) | Beacon |
+| Signal | Vest R0 | Vest R1 | Vest R2 | Beacon |
 |---|---|---|---|---|
 | SCK | GPIO 18 (shared) | GPIO 18 (shared) | GPIO 18 (shared) | GPIO 18 |
 | MISO | GPIO 19 (shared) | GPIO 19 (shared) | GPIO 19 (shared) | GPIO 19 |
 | MOSI | GPIO 23 (shared) | GPIO 23 (shared) | GPIO 23 (shared) | GPIO 23 |
-| CS (active low) | **GPIO 4** | **GPIO 5** | TBD (GPIO 15 was used before) | GPIO 4 |
-| RSTn | **GPIO 27** | **GPIO 26** | TBD (GPIO 25 was used before) | GPIO 27 |
+| CS (active low) | **GPIO 4** | **GPIO 5** | **GPIO 15** | GPIO 4 |
+| RSTn | **GPIO 27** | **GPIO 26** | **GPIO 25** | GPIO 27 |
 | IRQ | not used (firmware polls status) | not used | not used | not used |
 | 3V3 / GND | 3.3 V buck regulator | 3.3 V buck regulator | 3.3 V buck regulator | 3.3 V |
 | Over-the-air ID | 10 | 11 | 12 | 1 |
@@ -72,7 +72,7 @@ Add one line to the radio table in **`include/vest_radios.h`**:
 static const VestRadioConfig VEST_RADIOS[] = {
     { 4, 27, 16350 },      // R0 -> over-the-air ID 10
     { 5, 26, 16350 },      // R1 -> over-the-air ID 11
-    { 15, 25, 16350 },     // R2 -> ID 12   (CS, RST, TX antenna delay)
+    { 15, 25, 16350 },     // R2 -> over-the-air ID 12   (CS, RST, TX antenna delay)
 };
 ```
 
