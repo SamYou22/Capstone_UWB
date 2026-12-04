@@ -72,10 +72,10 @@ Add one line to the radio table in **`include/vest_radios.h`**:
 
 ```cpp
 static const VestRadioConfig VEST_RADIOS[] = {
-//    CS  RST  TX ant.   x_in   y_in
-    {  4, 27, 16350,    0.0f,  0.0f },   // R0 -> over-the-air ID 10
-    {  5, 26, 16350,   12.0f,  0.0f },   // R1 -> over-the-air ID 11
-    { 15, 25, 16350,    6.0f, 10.0f },   // R2 -> over-the-air ID 12
+//    CS  RST  TX ant.   x_in   y_in   z_in
+    {  4, 27, 16350,   -8.0f,  0.0f,  0.0f },   // R0 -> over-the-air ID 10
+    {  5, 26, 16350,    8.0f,  0.0f,  0.0f },   // R1 -> over-the-air ID 11
+    { 15, 25, 16350,    0.0f,  4.0f, 10.0f },   // R2 -> over-the-air ID 12
 };
 ```
 
@@ -83,10 +83,18 @@ The vest and the bus test both read this table. The radio count, the radio's ID 
 bring-up, switching and output all follow from it. The beacon already answers IDs 10 to 17
 (`MAX_VEST_RADIOS` = 8 in `include/uwb_config.h`).
 
-`x_in`, `y_in` are the radio's antenna position in inches, used for trilateration (§4).
-The values above are a **placeholder** triangle. Measure every radio from one common origin,
-in the plane the radios lie in (the vest front, or the table top for a bench test), enter the
-values, and set `RADIO_POSITIONS_ARE_PLACEHOLDERS` to `false` in the same file.
+`x_in`, `y_in`, `z_in` are the radio's antenna position in inches in the **vest frame**, used
+for trilateration (§4). Measure each antenna centre as straight lines from one origin point on
+the vest (0, 0, 0):
+
+| Axis | Direction | + is |
+|---|---|---|
+| x | left / right | toward the **wearer's right** |
+| y | depth | **forward** (the way the wearer faces) |
+| z | height | **up** |
+
+The values above are **placeholders** (two side radios and a chest radio). Enter the measured
+values and set `RADIO_POSITIONS_ARE_PLACEHOLDERS` to `false` in the same file.
 
 ---
 
@@ -179,15 +187,24 @@ Every 250 ms the vest turns the radios' median distances into the beacon's posit
 (`src/Vest/trilateration.*`). It uses every radio that is online and has a valid distance
 less than 1 s old; it needs at least 3, and their positions must not lie in one line.
 
-- **Frame:** the same x, y axes and inches as the positions in `include/vest_radios.h`.
-  `x`, `y` is the beacon projected onto the radios' plane; `z` is how far the beacon is from
-  that plane. Radios in one plane cannot tell front from back, so `z` is always ≥ 0.
-- **Method:** subtracting radio 0's sphere equation from the others gives a linear system in
-  x, y that is exact for the projection whatever `z` is (least squares with more than 3
-  radios). Then `z² = mean(distance² − in-plane distance²)`, clamped at 0 (on a bench with
-  everything on one table, `z` is about 0).
+- **Frame:** the vest frame of `include/vest_radios.h` (§2): x right, y forward, z up, inches,
+  from the vest origin.
+- **Method, 3 radios** (any 3 points lie in one plane, usually a tilted one on the vest):
+  subtracting radio 0's sphere equation from the others gives a linear system that fixes the
+  beacon's position within the radios' plane exactly, and then its distance from the plane.
+  It does **not** fix which side of the plane the beacon is on: the two mirror points give
+  identical distances. The firmware takes the side toward `BEACON_SIDE_*` in
+  `include/vest_radios.h` (forward, +y). A beacon behind the wearer is shown mirrored in front.
+- **Method, 4+ radios not in one plane:** the same subtraction gives a 3D linear system
+  (least squares), with no mirror ambiguity.
+- **Boot check:** `[TRILAT] WARNING: …` if the radios are in a line, or if their plane nearly
+  contains the forward direction (for example all three at the same height), because then
+  front and back cannot be told apart.
 - **`fit error`:** RMS difference between each radio's distance to the computed point and its
-  measured distance. It grows when the distances disagree (calibration offsets, multipath).
+  measured distance. With exactly 3 radios the three distances can almost always be met
+  exactly (3 unknowns), so it stays near 0 and only rises when no point fits them (the
+  distances are impossible together). With 4+ radios it shows how much the distances disagree
+  (calibration offsets, multipath).
 - **Accuracy:** with radios a baseline *B* apart and the beacon *D* away, one radio's range
   error moves `x`/`y` by about error × *D* / *B*. For example, hips 14 in apart and the beacon
   10 m away amplify 1 in of range error to about 28 in. Per-radio calibration (§7) matters
@@ -215,10 +232,8 @@ ANC,<x1>,<y1>,<x2>,<y2>,<x3>,<y3>                           radio positions R0..
 UWB,<seq>,<x_m>,<y_m>,<d1_m>,<d2_m>,<d3_m>,<quality 0-100>  beacon fix, distances of R0..R2
 ```
 
-- **Display frame:** observer at the centroid of the radios, +Y forward, +X right, metres.
-  `RADIO_PLANE_IS_VERTICAL` in `include/vest_radios.h` says how the radios' plane maps to it:
-  `false` (radios flat, bench test) uses x, y from the radios' plane; `true` (radios on the vest
-  front) uses x as left/right and `z`, the distance from the plane, as forward.
+- **Display frame:** the vest frame seen from above, in metres: observer at the vest origin,
+  +X right, +Y forward. The beacon's height (`z`) is not shown.
 - **Quality:** `100 × e^(−fit error / 0.25 m)`, shown on the display as `SIG nn%`.
 - No fix (fewer than 3 radios) sends nothing; the display shows the signal as lost after 1.5 s.
 - **Timing:** in this Arduino core the Wi-Fi driver and the network stack run on core 0 and the
@@ -256,8 +271,9 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 
 | Line | Meaning | Action |
 |---|---|---|
-| `> VEST - 3 DWM3000 radios, DS-TWR with beacon ID 1 <` then `R0: ID 10, CS 4, RST 27, position x 0.00 in, y 0.00 in` … | Boot banner and radio table | Check that the pins and positions match your hardware |
+| `> VEST - 3 DWM3000 radios, DS-TWR with beacon ID 1 <` then `R0: ID 10, CS 4, RST 27, position x -8.00 in, y 0.00 in, z 0.00 in` … | Boot banner and radio table | Check that the pins and positions match your hardware |
 | `[TRILAT] WARNING: radio positions are placeholders …` | `RADIO_POSITIONS_ARE_PLACEHOLDERS` is `true` | Measure the radio positions (§2, Adding a radio) |
+| `[TRILAT] WARNING: radios are (nearly) in a line` / `… plane nearly contains the preferred side direction …` | The radio layout cannot give a location / cannot tell front from back | Move a radio (for example raise the chest radio above the side radios) or fix the positions |
 | `[TRILAT] self-test passed …` / `[TRILAT] self-test FAILED: …` | The trilateration code solved known cases correctly / did not | FAILED: the trilateration code is broken; do not trust `Location` |
 | `[BRINGUP] Rk (ID 10+k, CS c, RST r)` | Bring-up of radio *k* starts | — |
 | `[BRINGUP] DEV_ID 0xDECA0302 OK (attempt n/3)` | SPI to the radio works | — |
@@ -276,7 +292,7 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 | `[ONLINE] Rk is back online` | A retry succeeded | — |
 | `[ERROR] No radio came up. Retrying offline radios periodically.` | Every radio failed bring-up | Check the shared SPI lines and the 3.3 V supply |
 | `Distances - R0: 40.12 in \| R1: 39.80 in \| R2: 41.03 in` | Every 250 ms: the median distance of each radio | `OFFLINE`: radio out of rotation. `STALE`: no completed exchange in the last 1 s. `INVALID`: no valid sample yet. Only radios showing a number are used for the location |
-| `Location  - x: 6.10 in, y: 32.40 in, z: 3.20 in (fit error 0.80 in, 3 radios)` | Follows every `Distances` line: the beacon's position (§4, Trilateration). `[placeholder radio positions]` at the end means the positions are not measured yet | A large `fit error` means the distances disagree: calibrate (§7), check for multipath |
+| `Location  - x (right): 6.10 in, y (forward): 32.40 in, z (up): 3.20 in (fit error 0.80 in, 3 radios)` | Follows every `Distances` line: the beacon's position (§4, Trilateration). `[placeholder radio positions]` at the end means the positions are not measured yet | A large `fit error` means the distances disagree: calibrate (§7), check for multipath |
 | `Location  - unknown: need 3 radios with a distance (have 2)` / `radios are (nearly) in a line` | No location possible | Get a third radio ranging, or fix the positions in `include/vest_radios.h` |
 | `[WIFI] Access point 'PIPBOY-RADAR' (channel 1) at 192.168.4.1; fixes broadcast to 192.168.4.255:4210` | The display link is up (§4, Display link) | — |
 | `[WIFI] ERROR: access point did not start …` | Wi-Fi failed; ranging continues without the display | Power-cycle the vest |
@@ -367,10 +383,11 @@ not set by this firmware (chip default); per-radio TX calibration absorbs it.
   constant offset per radio until §7 is done.
 - Timestamps are handled as int32, so any interval over about 33.6 ms would overflow. An
   exchange takes about 8 ms, so this only matters if long delays are added inside it.
-- **Radio positions are placeholders** (a 12 × 10 in triangle), so the printed location is not
-  real until they are measured (§2, Adding a radio).
+- **Radio positions are placeholders** (two side radios and a chest radio), so the printed
+  location is not real until they are measured (§2, Adding a radio).
 - The display firmware (PIP-RADAR) is a separate project; its Wi-Fi settings must be kept in
   step with `src/Vest/display_link.h` by hand.
 - The Wi-Fi password is a fixed, shared default (`vaulttec101`); change it on both sides for
   anything beyond a demo.
-- `z` cannot tell which side of the radios' plane the beacon is on; it is reported as ≥ 0.
+- With 3 radios the beacon is always placed on the forward side of the radios' plane; a beacon
+  behind the wearer appears mirrored in front. A fourth radio out of that plane removes this.
