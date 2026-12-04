@@ -21,17 +21,19 @@
 // The DWM3000 driver is all-static: every DWM3000.* call goes to the radio picked by
 // the last selectRadio(k).
 //
-// Every OUTPUT_PERIOD_MS the radios' filtered distances are trilaterated into the
-// beacon's position (src/Vest/trilateration.h), using the radio positions in
-// include/vest_radios.h.
+// The radios' filtered distances are trilaterated into the beacon's position
+// (src/Vest/trilateration.h), using the radio positions in include/vest_radios.h. The
+// vest also hosts a Wi-Fi access point and broadcasts each fix to the PIP-RADAR display
+// every DISPLAY_PERIOD_MS (src/Vest/display_link.h).
 //
 // Serial output (115200 baud): "[BRINGUP]" per radio at boot, then every OUTPUT_PERIOD_MS
 // a "Distances" line (every radio) and a "Location" line (the beacon), and "[STATS]" per
-// radio every STATS_PERIOD_MS; see README.
+// radio plus one "[WIFI]" line every STATS_PERIOD_MS; see README.
 // ─────────────────────────────────────────────────────────────────────────────
 #include <SPI.h>
 
 #include "DWM3000.h"
+#include "display_link.h"
 #include "ranging_filter.h"
 #include "trilateration.h"
 #include "uwb_config.h"
@@ -44,6 +46,7 @@ constexpr int           OFFLINE_AFTER_FAILURES = 9;     // consecutive failed ex
 constexpr unsigned long OFFLINE_RETRY_MS       = 5000;  // how often an offline radio is retried
 constexpr unsigned long STATS_PERIOD_MS        = 5000;  // period of the [STATS] lines
 constexpr unsigned long OUTPUT_PERIOD_MS       = 250;   // period of the Distances + Location lines
+constexpr unsigned long DISPLAY_PERIOD_MS      = 100;   // period of the fixes sent to the display
 constexpr unsigned long RANGE_MAX_AGE_MS       = 1000;  // older distances are STALE: not shown or used
 constexpr float         MIN_PLAUSIBLE_CM       = -1000;  // a result outside this range is a failed exchange
 constexpr float         MAX_PLAUSIBLE_CM       = 20000;  //   (bad timestamps, not a real distance)
@@ -190,48 +193,81 @@ static void exchangeFailed(const char *why)
 
 // ─── Output ──────────────────────────────────────────────────────────────────
 
-// Called only between exchanges. Prints, every OUTPUT_PERIOD_MS:
+// Every radio's current distance and the beacon location computed from them.
+struct LocationSnapshot
+{
+    const char *status[NUM_VEST_RADIOS];        // nullptr = distance usable, else OFFLINE/STALE/INVALID
+    float       distance_in[NUM_VEST_RADIOS];   // median distance, inches; NAN if not usable
+    int         used;                           // radios that went into the fix
+    BeaconFix   fix;
+};
+
+// A radio's distance is used only if the radio is online, has a valid median, and
+// completed an exchange in the last RANGE_MAX_AGE_MS.
+static LocationSnapshot takeLocationSnapshot()
+{
+    LocationSnapshot s;
+    float radio_x[NUM_VEST_RADIOS], radio_y[NUM_VEST_RADIOS], range_in[NUM_VEST_RADIOS];
+    s.used = 0;
+
+    for (int k = 0; k < NUM_VEST_RADIOS; k++)
+    {
+        const RadioHealth &h = health[k];
+        s.distance_in[k] = NAN;
+        if (!h.online)                                                                 s.status[k] = "OFFLINE";
+        else if (!h.has_succeeded || millis() - h.last_success_ms > RANGE_MAX_AGE_MS)  s.status[k] = "STALE";
+        else if (ranges[k].filtered_distance <= 0)                                     s.status[k] = "INVALID";
+        else
+        {
+            s.status[k]      = nullptr;
+            s.distance_in[k] = ranges[k].filtered_distance * CM_TO_INCH;
+            radio_x[s.used]  = VEST_RADIOS[k].x_in;
+            radio_y[s.used]  = VEST_RADIOS[k].y_in;
+            range_in[s.used] = s.distance_in[k];
+            s.used++;
+        }
+    }
+    s.fix = trilaterate(radio_x, radio_y, range_in, s.used);
+    return s;
+}
+
+// Called only between exchanges. Every DISPLAY_PERIOD_MS the location goes to the
+// display (Wi-Fi); every OUTPUT_PERIOD_MS it is also printed:
 //   Distances - R0: 40.12 in | R1: 39.80 in | R2: 41.03 in
 //   Location  - x: 6.10 in, y: 32.40 in, z: 3.20 in (fit error 0.80 in, 3 radios)
-// Distances are the median-filtered values. A radio's distance is used for the location
-// only if it is online, valid, and no older than RANGE_MAX_AGE_MS.
-static void printOutputIfDue()
+static void outputLocationIfDue()
 {
-    static unsigned long last_print = 0;
-    if (millis() - last_print < OUTPUT_PERIOD_MS) return;
-    last_print = millis();
+    static unsigned long last_display = 0, last_print = 0;
+    const bool display_due = millis() - last_display >= DISPLAY_PERIOD_MS;
+    const bool print_due   = millis() - last_print   >= OUTPUT_PERIOD_MS;
+    if (!display_due && !print_due) return;
 
-    float radio_x[NUM_VEST_RADIOS], radio_y[NUM_VEST_RADIOS], range_in[NUM_VEST_RADIOS];
-    int   used = 0;
+    const LocationSnapshot s = takeLocationSnapshot();
+
+    if (display_due)
+    {
+        last_display = millis();
+        displayLinkSend(s.fix, s.distance_in, NUM_VEST_RADIOS);
+    }
+    if (!print_due) return;
+    last_print = millis();
 
     Serial.print("Distances - ");
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        const RadioHealth &h = health[k];
-        const float d_in     = ranges[k].filtered_distance * CM_TO_INCH;
         Serial.printf("R%d: ", k);
-        if (!h.online)                                               Serial.print("OFFLINE");
-        else if (!h.has_succeeded || millis() - h.last_success_ms > RANGE_MAX_AGE_MS) Serial.print("STALE");
-        else if (ranges[k].filtered_distance <= 0)                   Serial.print("INVALID");
-        else
-        {
-            Serial.printf("%.2f in", d_in);
-            radio_x[used]  = VEST_RADIOS[k].x_in;
-            radio_y[used]  = VEST_RADIOS[k].y_in;
-            range_in[used] = d_in;
-            used++;
-        }
+        if (s.status[k]) Serial.print(s.status[k]);
+        else             Serial.printf("%.2f in", s.distance_in[k]);
         if (k < NUM_VEST_RADIOS - 1) Serial.print(" | ");
     }
     Serial.println();
 
-    const BeaconFix fix = trilaterate(radio_x, radio_y, range_in, used);
-    if (fix.ok)
+    if (s.fix.ok)
         Serial.printf("Location  - x: %.2f in, y: %.2f in, z: %.2f in (fit error %.2f in, %d radios)%s\n",
-                      fix.x, fix.y, fix.z, fix.fit_error, used,
+                      s.fix.x, s.fix.y, s.fix.z, s.fix.fit_error, s.used,
                       RADIO_POSITIONS_ARE_PLACEHOLDERS ? " [placeholder radio positions]" : "");
     else
-        Serial.printf("Location  - unknown: %s (have %d)\n", fix.why_not, used);
+        Serial.printf("Location  - unknown: %s (have %d)\n", s.fix.why_not, s.used);
 }
 
 static void printStatsIfDue()
@@ -251,6 +287,7 @@ static void printStatsIfDue()
                       (unsigned long)h.ignored, (unsigned long)h.spi_errors, (unsigned long)h.bad_results,
                       (unsigned long)h.reinits);
     }
+    displayLinkPrintStatus();
 }
 
 // ─── Arduino entry points ────────────────────────────────────────────────────
@@ -289,6 +326,7 @@ void setup()
     active = -1;
     advanceToNextRadio();
     if (active < 0) Serial.println("[ERROR] No radio came up. Retrying offline radios periodically.");
+    displayLinkBegin();   // after the radios: a Wi-Fi start-up problem never delays ranging
     Serial.println("[INFO] Setup finished.");
 }
 
@@ -298,7 +336,7 @@ void loop()
     if (state == VestState::SEND_POLL)   // between exchanges: safe to do slow work
     {
         serviceOfflineRadios();
-        printOutputIfDue();
+        outputLocationIfDue();
     }
     if (active < 0) { delay(10); return; }
 

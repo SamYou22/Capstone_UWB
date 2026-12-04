@@ -35,6 +35,12 @@ struct VestRadioConfig
 // positions and set this to false; until then the vest flags its location output.
 constexpr bool RADIO_POSITIONS_ARE_PLACEHOLDERS = true;
 
+// How the radios' plane sits, for the display's top-down view (src/Vest/display_link.cpp).
+//   false: radios lie flat (bench test on a table). +y is forward, +x is right.
+//   true:  radios are on the vest front. +x is the wearer's right, +y is up, and the
+//          beacon's distance from the plane (z) is how far in front of the wearer it is.
+constexpr bool RADIO_PLANE_IS_VERTICAL = false;
+
 static const VestRadioConfig VEST_RADIOS[] = {
 //    CS  RST  TX ant.   x_in   y_in
     {  4, 27, 16350,    0.0f,  0.0f },   // R0 -> over-the-air ID 10
