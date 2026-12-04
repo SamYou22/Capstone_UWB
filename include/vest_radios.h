@@ -33,10 +33,11 @@ struct VestRadioConfig
     float   x_in, y_in, z_in;  // antenna position in the vest frame, inches (see above)
 };
 
-// PLACEHOLDER positions (sides at x = ±8 in, chest 4 in forward and 10 in up), not
-// measured. Replace them with the real positions and set this to false; until then the
-// vest flags its location output.
-constexpr bool RADIO_POSITIONS_ARE_PLACEHOLDERS = true;
+// Measured by the user 2026-12-04 with R0 as the origin: R1 and R2 on the sides of the vest,
+// 12 in to each side, 4 in behind and 8 in below R0. (R1 on the right is inferred from the
+// numbers given; if the display shows left and right swapped, swap R1's and R2's x.)
+// Set to true to flag the location output while positions are only guesses.
+constexpr bool RADIO_POSITIONS_ARE_PLACEHOLDERS = false;
 
 // With 3 radios (always in one plane) two mirror points, one on each side of the radios'
 // plane, give the same distances. The beacon is taken to be on this side: forward (+y).
@@ -44,9 +45,11 @@ constexpr float BEACON_SIDE_X = 0.0f, BEACON_SIDE_Y = 1.0f, BEACON_SIDE_Z = 0.0f
 
 static const VestRadioConfig VEST_RADIOS[] = {
 //    CS  RST  TX ant.   x_in   y_in   z_in
-    {  4, 27, 16350,   -8.0f,  0.0f,  0.0f },   // R0 -> over-the-air ID 10
-    {  5, 26, 16350,    8.0f,  0.0f,  0.0f },   // R1 -> over-the-air ID 11
-    { 15, 25, 16350,    0.0f,  4.0f, 10.0f },   // R2 -> over-the-air ID 12
+    {  4, 27, 16380,    0.0f,  0.0f,  0.0f },   // R0 -> over-the-air ID 10 (origin)
+    {  5, 26, 16412,   12.0f, -4.0f, -8.0f },   // R1 -> over-the-air ID 11 (right side)
+    { 15, 25, 16378,  -12.0f, -4.0f, -8.0f },   // R2 -> over-the-air ID 12 (left side)
 };
+// TX antenna delays: calibration rounds 1-2 (2026-12-04), beacon 88 in straight ahead of R0
+// at R0's height; started from 16350 on every radio.
 constexpr int NUM_VEST_RADIOS = sizeof(VEST_RADIOS) / sizeof(VEST_RADIOS[0]);
 static_assert(NUM_VEST_RADIOS <= MAX_VEST_RADIOS, "the beacon only answers MAX_VEST_RADIOS vest radio IDs");
