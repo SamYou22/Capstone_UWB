@@ -10,14 +10,16 @@
 // needs its OWN CS. Separate RST lines are strongly recommended: with a shared RST,
 // re-initialising one radio also resets (and so de-configures) the others.
 //
-// Positions (x_in, y_in) are used to trilaterate the beacon (src/Vest/trilateration.h).
-// Measure each radio's antenna centre in inches from one common origin, in the plane the
-// radios lie in (the vest front, or the table top for a bench test). At least 3 radios
-// must have positions that are NOT in one line. The beacon's location is printed in the
-// same axes and units.
+// Positions (x_in, y_in, z_in) are used to trilaterate the beacon (src/Vest/trilateration.h).
+// Measure each radio's antenna centre in inches, as straight lines from one origin point
+// on the vest (0, 0, 0):
+//   x = left/right, + toward the WEARER'S RIGHT
+//   y = depth,      + FORWARD (the way the wearer faces)
+//   z = height,     + UP
+// The beacon's location is printed in the same frame, and the display shows its x, y
+// from above with the observer at the origin. At least 3 radios, not in one line.
 //
-// Mount positions on the vest (final presentation, slide 24): chest centre, left hip,
-// right hip. Which radio is at which position is not recorded yet.
+// Mount positions (final presentation, slide 24): chest, plus two on the sides of the vest.
 // ─────────────────────────────────────────────────────────────────────────────
 #include <Arduino.h>
 
@@ -28,24 +30,23 @@ struct VestRadioConfig
     uint8_t cs;                // chip-select GPIO (active low; idles high)
     uint8_t rst;               // RSTn GPIO (pulled low to reset, then released; never driven high)
     int     tx_antenna_delay;  // DW time units (~15.65 ps each); 16350 = uncalibrated default
-    float   x_in, y_in;        // antenna position in the radios' plane, inches (see above)
+    float   x_in, y_in, z_in;  // antenna position in the vest frame, inches (see above)
 };
 
-// PLACEHOLDER positions (a 12 x 10 in triangle), not measured. Replace them with the real
-// positions and set this to false; until then the vest flags its location output.
+// PLACEHOLDER positions (sides at x = ±8 in, chest 4 in forward and 10 in up), not
+// measured. Replace them with the real positions and set this to false; until then the
+// vest flags its location output.
 constexpr bool RADIO_POSITIONS_ARE_PLACEHOLDERS = true;
 
-// How the radios' plane sits, for the display's top-down view (src/Vest/display_link.cpp).
-//   false: radios lie flat (bench test on a table). +y is forward, +x is right.
-//   true:  radios are on the vest front. +x is the wearer's right, +y is up, and the
-//          beacon's distance from the plane (z) is how far in front of the wearer it is.
-constexpr bool RADIO_PLANE_IS_VERTICAL = false;
+// With 3 radios (always in one plane) two mirror points, one on each side of the radios'
+// plane, give the same distances. The beacon is taken to be on this side: forward (+y).
+constexpr float BEACON_SIDE_X = 0.0f, BEACON_SIDE_Y = 1.0f, BEACON_SIDE_Z = 0.0f;
 
 static const VestRadioConfig VEST_RADIOS[] = {
-//    CS  RST  TX ant.   x_in   y_in
-    {  4, 27, 16350,    0.0f,  0.0f },   // R0 -> over-the-air ID 10
-    {  5, 26, 16350,   12.0f,  0.0f },   // R1 -> over-the-air ID 11
-    { 15, 25, 16350,    6.0f, 10.0f },   // R2 -> over-the-air ID 12
+//    CS  RST  TX ant.   x_in   y_in   z_in
+    {  4, 27, 16350,   -8.0f,  0.0f,  0.0f },   // R0 -> over-the-air ID 10
+    {  5, 26, 16350,    8.0f,  0.0f,  0.0f },   // R1 -> over-the-air ID 11
+    { 15, 25, 16350,    0.0f,  4.0f, 10.0f },   // R2 -> over-the-air ID 12
 };
 constexpr int NUM_VEST_RADIOS = sizeof(VEST_RADIOS) / sizeof(VEST_RADIOS[0]);
 static_assert(NUM_VEST_RADIOS <= MAX_VEST_RADIOS, "the beacon only answers MAX_VEST_RADIOS vest radio IDs");

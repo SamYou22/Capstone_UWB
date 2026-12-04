@@ -24,23 +24,12 @@ static IPAddress broadcast_ip;
 static bool      ap_up = false;
 static uint32_t  seq = 0, packets_sent = 0, send_errors = 0;
 
-// Radio plane (inches) -> display frame (metres): observer at the centroid of the radios,
-// +Y forward, +X right. z_in is the beacon's distance from the radios' plane.
-static void toDisplayFrame(float x_in, float y_in, float z_in, float &x_m, float &y_m)
+// Vest frame (inches; x right, y forward, z up) -> display frame (metres, top-down view):
+// observer at the vest origin, +X right, +Y forward. Height (z) is not shown.
+static void toDisplayFrame(float x_in, float y_in, float &x_m, float &y_m)
 {
-    float cx = 0, cy = 0;
-    for (int k = 0; k < NUM_VEST_RADIOS; k++)
-    {
-        cx += VEST_RADIOS[k].x_in;
-        cy += VEST_RADIOS[k].y_in;
-    }
-    cx /= NUM_VEST_RADIOS;
-    cy /= NUM_VEST_RADIOS;
-
-    x_m = (x_in - cx) * INCH_TO_M;
-    y_m = (RADIO_PLANE_IS_VERTICAL ? z_in        // radios on the vest front: forward = out of the plane
-                                   : y_in - cy)  // radios flat: forward = +y in the plane
-          * INCH_TO_M;
+    x_m = x_in * INCH_TO_M;
+    y_m = y_in * INCH_TO_M;
 }
 
 void displayLinkBegin()
@@ -72,14 +61,14 @@ void displayLinkSend(const BeaconFix &fix, const float *distance_in, int num_rad
         for (int i = 0; i < 3; i++)
         {
             const int k = min(i, num_radios - 1);
-            toDisplayFrame(VEST_RADIOS[k].x_in, VEST_RADIOS[k].y_in, 0, ax[i], ay[i]);
+            toDisplayFrame(VEST_RADIOS[k].x_in, VEST_RADIOS[k].y_in, ax[i], ay[i]);
         }
         len += snprintf(text + len, sizeof(text) - len, "ANC,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n",
                         ax[0], ay[0], ax[1], ay[1], ax[2], ay[2]);
     }
 
     float x_m, y_m;
-    toDisplayFrame(fix.x, fix.y, fix.z, x_m, y_m);
+    toDisplayFrame(fix.x, fix.y, x_m, y_m);
     float d_m[3];
     for (int i = 0; i < 3; i++)
         d_m[i] = (i < num_radios && isfinite(distance_in[i])) ? distance_in[i] * INCH_TO_M : NAN;

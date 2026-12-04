@@ -83,6 +83,10 @@ static unsigned long state_started_at = 0;    // millis() when the current wait 
 
 static int radioId(int k) { return VEST_RADIO_ID_BASE + k; }   // over-the-air ID of radio k
 
+// Radio k's antenna position in the vest frame (inches; x right, y forward, z up).
+static Point3 radioPosition(int k) { return { VEST_RADIOS[k].x_in, VEST_RADIOS[k].y_in, VEST_RADIOS[k].z_in }; }
+static const Point3 BEACON_SIDE = { BEACON_SIDE_X, BEACON_SIDE_Y, BEACON_SIDE_Z };
+
 // ─── Radio selection ─────────────────────────────────────────────────────────
 
 // Points the (all-static) driver at radio k; all other radios stay deselected.
@@ -207,7 +211,8 @@ struct LocationSnapshot
 static LocationSnapshot takeLocationSnapshot()
 {
     LocationSnapshot s;
-    float radio_x[NUM_VEST_RADIOS], radio_y[NUM_VEST_RADIOS], range_in[NUM_VEST_RADIOS];
+    Point3 radio_pos[NUM_VEST_RADIOS];
+    float  range_in[NUM_VEST_RADIOS];
     s.used = 0;
 
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
@@ -221,20 +226,19 @@ static LocationSnapshot takeLocationSnapshot()
         {
             s.status[k]      = nullptr;
             s.distance_in[k] = ranges[k].filtered_distance * CM_TO_INCH;
-            radio_x[s.used]  = VEST_RADIOS[k].x_in;
-            radio_y[s.used]  = VEST_RADIOS[k].y_in;
-            range_in[s.used] = s.distance_in[k];
+            radio_pos[s.used] = radioPosition(k);
+            range_in[s.used]  = s.distance_in[k];
             s.used++;
         }
     }
-    s.fix = trilaterate(radio_x, radio_y, range_in, s.used);
+    s.fix = trilaterate(radio_pos, range_in, s.used, BEACON_SIDE);
     return s;
 }
 
 // Called only between exchanges. Every DISPLAY_PERIOD_MS the location goes to the
 // display (Wi-Fi); every OUTPUT_PERIOD_MS it is also printed:
 //   Distances - R0: 40.12 in | R1: 39.80 in | R2: 41.03 in
-//   Location  - x: 6.10 in, y: 32.40 in, z: 3.20 in (fit error 0.80 in, 3 radios)
+//   Location  - x (right): 6.10 in, y (forward): 32.40 in, z (up): 3.20 in (fit error 0.80 in, 3 radios)
 static void outputLocationIfDue()
 {
     static unsigned long last_display = 0, last_print = 0;
@@ -263,7 +267,7 @@ static void outputLocationIfDue()
     Serial.println();
 
     if (s.fix.ok)
-        Serial.printf("Location  - x: %.2f in, y: %.2f in, z: %.2f in (fit error %.2f in, %d radios)%s\n",
+        Serial.printf("Location  - x (right): %.2f in, y (forward): %.2f in, z (up): %.2f in (fit error %.2f in, %d radios)%s\n",
                       s.fix.x, s.fix.y, s.fix.z, s.fix.fit_error, s.used,
                       RADIO_POSITIONS_ARE_PLACEHOLDERS ? " [placeholder radio positions]" : "");
     else
@@ -310,12 +314,19 @@ void setup()
     Serial.printf("> VEST - %d DWM3000 radios, DS-TWR with beacon ID %d <\n", NUM_VEST_RADIOS, BEACON_ID);
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {
-        Serial.printf("  R%d: ID %d, CS %d, RST %d, position x %.2f in, y %.2f in\n", k, radioId(k),
-                      VEST_RADIOS[k].cs, VEST_RADIOS[k].rst, VEST_RADIOS[k].x_in, VEST_RADIOS[k].y_in);
+        Serial.printf("  R%d: ID %d, CS %d, RST %d, position x %.2f in, y %.2f in, z %.2f in\n", k, radioId(k),
+                      VEST_RADIOS[k].cs, VEST_RADIOS[k].rst, VEST_RADIOS[k].x_in, VEST_RADIOS[k].y_in,
+                      VEST_RADIOS[k].z_in);
     }
     if (RADIO_POSITIONS_ARE_PLACEHOLDERS)
         Serial.println("[TRILAT] WARNING: radio positions are placeholders (include/vest_radios.h); the location is not real yet.");
     trilaterationSelfTest();
+    {
+        Point3 all[NUM_VEST_RADIOS];
+        for (int k = 0; k < NUM_VEST_RADIOS; k++) all[k] = radioPosition(k);
+        if (const char *warning = radioGeometryWarning(all, NUM_VEST_RADIOS, BEACON_SIDE))
+            Serial.printf("[TRILAT] WARNING: %s (include/vest_radios.h)\n", warning);
+    }
 
     for (int k = 0; k < NUM_VEST_RADIOS; k++)
     {

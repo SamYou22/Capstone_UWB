@@ -7,9 +7,8 @@
 // broadcasts plain-text lines, the format the display already parses:
 //   UWB,<seq>,<x_m>,<y_m>,<d1_m>,<d2_m>,<d3_m>,<quality 0-100>   beacon fix
 //   ANC,<x1>,<y1>,<x2>,<y2>,<x3>,<y3>                            radio positions, metres
-// in the display's frame: observer at the centroid of the radios, +Y forward, +X right.
-// How the radios' plane maps to that frame is set by RADIO_PLANE_IS_VERTICAL
-// (include/vest_radios.h).
+// in the display's top-down frame: observer at the vest origin, +X right, +Y forward,
+// metres; this is the vest frame of include/vest_radios.h without its height (z).
 //
 // Only call these between ranging exchanges (sending takes ~1 ms).
 // ─────────────────────────────────────────────────────────────────────────────
