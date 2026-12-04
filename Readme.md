@@ -30,6 +30,8 @@ ESP32 ── shared SPI (SCK 18, MISO 19, MOSI 23)       ESP32 ── DWM3000  C
   ├─ R0  DWM3000  CS 4  RST 27  ID 10  ─┐
   ├─ R1  DWM3000  CS 5  RST 26  ID 11  ─┼─ DS-TWR, one vest radio at a time ─►
   └─ R2  DWM3000  CS 15 RST 25  ID 12  ─┘
+  │
+  └─ Wi-Fi access point "PIPBOY-RADAR" ──UDP──► PIP-RADAR display (Cheap Yellow Display ESP32)
 ```
 
 ---
@@ -192,6 +194,39 @@ less than 1 s old; it needs at least 3, and their positions must not lie in one 
   far more for the location than for the distances.
 - A self-test with known answers runs at boot (`[TRILAT] self-test passed`).
 
+### Display link (Wi-Fi)
+
+The vest hosts a Wi-Fi access point and streams each fix to the **PIP-RADAR** display
+(an ESP32-2432S028 "Cheap Yellow Display"; separate PlatformIO project, not in this repo).
+Code: `src/Vest/display_link.*`.
+
+| Setting | Value (vest `display_link.h` ↔ display `src/config.h`) |
+|---|---|
+| SSID / password | `PIPBOY-RADAR` / `vaulttec101` (`DISPLAY_WIFI_SSID`, `DISPLAY_WIFI_PASS` ↔ `WIFI_SSID`, `WIFI_PASS`) |
+| Channel, vest IP | 1, `192.168.4.1` (the display gets an address by DHCP, usually `192.168.4.2`) |
+| Destination | UDP broadcast `192.168.4.255:4210` (`DISPLAY_UDP_PORT` ↔ `UDP_PORT`), so the vest needs no display address |
+| Display mode | `WIFI_AP_MODE 0` (the display joins as a station; it hosted its own AP before) |
+
+Every 100 ms, if a station is connected and there is a fix, the vest broadcasts the text
+lines the display already parses (about once a second the `ANC` line comes first):
+
+```
+ANC,<x1>,<y1>,<x2>,<y2>,<x3>,<y3>                           radio positions R0..R2, metres
+UWB,<seq>,<x_m>,<y_m>,<d1_m>,<d2_m>,<d3_m>,<quality 0-100>  beacon fix, distances of R0..R2
+```
+
+- **Display frame:** observer at the centroid of the radios, +Y forward, +X right, metres.
+  `RADIO_PLANE_IS_VERTICAL` in `include/vest_radios.h` says how the radios' plane maps to it:
+  `false` (radios flat, bench test) uses x, y from the radios' plane; `true` (radios on the vest
+  front) uses x as left/right and `z`, the distance from the plane, as forward.
+- **Quality:** `100 × e^(−fit error / 0.25 m)`, shown on the display as `SIG nn%`.
+- No fix (fewer than 3 radios) sends nothing; the display shows the signal as lost after 1.5 s.
+- **Timing:** in this Arduino core the Wi-Fi driver and the network stack run on core 0 and the
+  ranging loop on core 1, and a send happens only between exchanges. Measured with Wi-Fi on:
+  every radio ~40 exchanges/s at 99.9–100 %, unchanged.
+- **Reboots:** when the vest reboots, the display rejoins by itself within a few seconds of the
+  access point coming back (measured: about 3 s).
+
 ### Timeouts and recovery
 
 | Where | Value | What happens |
@@ -243,6 +278,9 @@ sender ID, TX RF settings and a status clear). Bus test **E** shows why: TX_ANTD
 | `Distances - R0: 40.12 in \| R1: 39.80 in \| R2: 41.03 in` | Every 250 ms: the median distance of each radio | `OFFLINE`: radio out of rotation. `STALE`: no completed exchange in the last 1 s. `INVALID`: no valid sample yet. Only radios showing a number are used for the location |
 | `Location  - x: 6.10 in, y: 32.40 in, z: 3.20 in (fit error 0.80 in, 3 radios)` | Follows every `Distances` line: the beacon's position (§4, Trilateration). `[placeholder radio positions]` at the end means the positions are not measured yet | A large `fit error` means the distances disagree: calibrate (§7), check for multipath |
 | `Location  - unknown: need 3 radios with a distance (have 2)` / `radios are (nearly) in a line` | No location possible | Get a third radio ranging, or fix the positions in `include/vest_radios.h` |
+| `[WIFI] Access point 'PIPBOY-RADAR' (channel 1) at 192.168.4.1; fixes broadcast to 192.168.4.255:4210` | The display link is up (§4, Display link) | — |
+| `[WIFI] ERROR: access point did not start …` | Wi-Fi failed; ranging continues without the display | Power-cycle the vest |
+| `[WIFI] stations 1 \| packets sent … \| send errors …` | Every 5 s: stations joined, fixes sent since boot | `stations 0`: the display has not joined (powered? `WIFI_AP_MODE 0`? same SSID/password?). Packets stop growing: no fix (see `Location`). `send errors` growing: Wi-Fi problem |
 | `[STATS] R0 online  attempts … ok … (99.9%) timeout … tx_fail … rx_err … ignored … spi_err … bad_result … reinit …` | Per-radio counters since boot, every 5 s | Healthy: ok ≥ 95 %. High `rx_err`: RF or power. High `ignored`: another device on air, or a stale frame. `spi_err` > 0: bus or power fault. `bad_result` > 0: invalid timestamps (see `[FAIL]` above) |
 
 ### Beacon (115200 baud)
@@ -315,6 +353,7 @@ not set by this firmware (chip default); per-radio TX calibration absorbs it.
 | `src/Vest/main.cpp` | Bring-up, switching, failure policy and output for the vest |
 | `src/Vest/ranging_filter.*` | Per-radio range result and 30-sample median filter |
 | `src/Vest/trilateration.*` | Beacon position from the radios' distances, and its boot self-test |
+| `src/Vest/display_link.*` | Wi-Fi access point and the UDP stream to the PIP-RADAR display |
 | `src/Beacon/main.cpp` | Responder state machine and self-recovery |
 | `src/VestBusTest/main.cpp` | Bus self-test |
 | `py_script/serial_logger.py` | Saves a serial port to `py_script/serial_logs/` |
@@ -330,10 +369,8 @@ not set by this firmware (chip default); per-radio TX calibration absorbs it.
   exchange takes about 8 ms, so this only matters if long delays are added inside it.
 - **Radio positions are placeholders** (a 12 × 10 in triangle), so the printed location is not
   real until they are measured (§2, Adding a radio).
-- Wi-Fi and the arm display are not in this firmware yet; distances and the location go to
-  serial only.
-- R2 is wired to CS 15 / RST 25, but when first plugged in (2026-12-03) its DEV_ID read
-  `0x00000000` with RSTn high: probably powered, with CS or an SPI line not reaching it. The
-  location was verified end to end by temporarily pointing R2's table line at R1's pins
-  (IDs 10, 11 and 12 all ranged at ~100 % and the location matched a hand calculation).
+- The display firmware (PIP-RADAR) is a separate project; its Wi-Fi settings must be kept in
+  step with `src/Vest/display_link.h` by hand.
+- The Wi-Fi password is a fixed, shared default (`vaulttec101`); change it on both sides for
+  anything beyond a demo.
 - `z` cannot tell which side of the radios' plane the beacon is on; it is reported as ≥ 0.
